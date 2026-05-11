@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<!-- This file is intentionally empty. Run the server and open http://localhost:3000 -->
+<!-- npm install && npm start -->
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Clínica</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    header .subtitle { font-size: 0.78rem; opacity: 0.7; margin-top: 2px; }
+
+    .month-selector { display: flex; align-items: center; gap: 0.5rem; }
+    .month-selector label { font-size: 0.82rem; opacity: 0.8; }
+    .month-selector select {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .month-selector select option { background: #1e3a8a; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+    .section-title {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 1.25rem 0 0.6rem;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.875rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem 1rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid transparent;
+      transition: box-shadow 0.15s;
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); }
+    .kpi-card.blue   { border-color: #3b82f6; }
+    .kpi-card.green  { border-color: #10b981; }
+    .kpi-card.orange { border-color: #f59e0b; }
+    .kpi-card.red    { border-color: #ef4444; }
+    .kpi-card.purple { border-color: #8b5cf6; }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+    .kpi-sub.positive { color: var(--success); font-weight: 500; }
+    .kpi-sub.negative { color: var(--danger);  font-weight: 500; }
+
+    /* Charts */
+    .charts-row {
+      display: grid;
+      gap: 0.875rem;
+      margin-top: 0.875rem;
+    }
+    .charts-row.two-col   { grid-template-columns: 2fr 1fr; }
+    .charts-row.equal     { grid-template-columns: 1fr 1fr; }
+    .charts-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+    .chart-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .chart-card h3 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    .chart-card canvas { max-height: 280px; }
+
+    .loading {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 300px; color: var(--text-muted); font-size: 0.9rem;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-row.two-col, .charts-row.three-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      main { padding: 1rem; }
+      header { padding: 0.875rem 1rem; }
+      .charts-row.equal { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Dashboard Clínica</h1>
+    <div class="subtitle" id="lastUpdated">A carregar...</div>
+  </div>
+  <div class="month-selector">
+    <label for="monthSelect">Mês</label>
+    <select id="monthSelect" onchange="loadDashboard(this.value)">
+      <option value="">A carregar...</option>
+    </select>
+  </div>
+</header>
+
+<main id="main">
+  <div class="loading">A carregar dados...</div>
+</main>
+
+<script>
+const SUPABASE_URL  = 'https://ublxxcvgfsnrpdslyomb.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVibHh4Y3ZnZnNucnBkc2x5b21iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNjg3OTksImV4cCI6MjA5MTc0NDc5OX0.Ll3GaxEslliwyyIIBUiSueyxZqMe3FqOtYJjaO7lK5A';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let charts = {};
+
+const fmt   = v => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(v || 0);
+const pct   = v => `${(+v || 0).toFixed(1)}%`;
+const label = m => new Date(m + 'T12:00:00').toLocaleString('pt-PT', { month: 'long', year: 'numeric' });
+
+const DOC_COLORS = ['#3b82f6','#10b981','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#ec4899','#84cc16'];
+
+async function init() {
+  const { data: meses } = await sb
+    .from('clinica_resumo_mensal')
+    .select('mes')
+    .order('mes', { ascending: false });
+
+  const sel = document.getElementById('monthSelect');
+  if (!meses || meses.length === 0) {
+    sel.innerHTML = '<option>Sem dados</option>';
+    document.getElementById('main').innerHTML = '<div class="loading">Sem dados na base de dados.</div>';
+    return;
+  }
+  sel.innerHTML = meses.map(r => `<option value="${r.mes}">${label(r.mes)}</option>`).join('');
+  await loadDashboard(meses[0].mes);
+}
+
+async function loadDashboard(mes) {
+  document.getElementById('main').innerHTML = '<div class="loading">A carregar...</div>';
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+
+  const d     = new Date(mes + 'T12:00:00');
+  const start = mes;
+  const end   = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split('T')[0];
+
+  const [{ data: resumo }, { data: diario }, { data: medicos }] = await Promise.all([
+    sb.from('clinica_resumo_mensal').select('*').eq('mes', mes).single(),
+    sb.from('clinica_metricas_diarias').select('*').gte('data', start).lte('data', end).order('data'),
+    sb.from('clinica_medico_diario').select('*').gte('data', start).lte('data', end),
+  ]);
+
+  if (!resumo) {
+    document.getElementById('main').innerHTML = '<div class="loading">Sem dados para este mês.</div>';
+    return;
+  }
+
+  // Aggregate doctor totals
+  const docMap = {};
+  (medicos || []).forEach(r => {
+    if (!docMap[r.medico]) docMap[r.medico] = { vendas: 0, producao: 0 };
+    docMap[r.medico].vendas    += +r.vendas;
+    docMap[r.medico].producao  += +r.producao;
+  });
+  const doctors = Object.keys(docMap).filter(d => docMap[d].vendas > 0 || docMap[d].producao > 0)
+                        .sort((a, b) => docMap[b].vendas - docMap[a].vendas);
+
+  // Derived KPIs
+  const workDays    = (diario || []).filter(d => +d.vendas > 0).length;
+  const avgVendas   = workDays > 0 ? resumo.vendas_total / workDays : 0;
+  const gap         = resumo.producao_total - resumo.vendas_total;
+  const showRate    = resumo.consultas_agendadas > 0 ? resumo.consultas_realizadas / resumo.consultas_agendadas * 100 : 0;
+  const faltaRate   = resumo.consultas_agendadas > 0 ? resumo.faltas / resumo.consultas_agendadas * 100 : 0;
+  const anulRate    = resumo.consultas_agendadas > 0 ? resumo.consultas_anuladas / resumo.consultas_agendadas * 100 : 0;
+
+  document.getElementById('lastUpdated').textContent =
+    `${label(mes)} · atualizado ${new Date().toLocaleDateString('pt-PT')}`;
+
+  document.getElementById('main').innerHTML = `
+    <p class="section-title">Financeiro</p>
+    <div class="kpi-grid" id="kpiF"></div>
+
+    <p class="section-title">Operacional</p>
+    <div class="kpi-grid" id="kpiO"></div>
+
+    <div class="charts-row two-col">
+      <div class="chart-card"><h3>Vendas vs Produção — evolução diária</h3><canvas id="cDiario"></canvas></div>
+      <div class="chart-card"><h3>Resultado das Consultas</h3><canvas id="cConsultas"></canvas></div>
+    </div>
+
+    <div class="charts-row equal">
+      <div class="chart-card"><h3>Vendas por Médico</h3><canvas id="cVendasMed"></canvas></div>
+      <div class="chart-card"><h3>Produção por Médico</h3><canvas id="cProdMed"></canvas></div>
+    </div>
+
+    <div class="charts-row equal">
+      <div class="chart-card"><h3>Tipo de Pagamento</h3><canvas id="cPagamentos"></canvas></div>
+      <div class="chart-card"><h3>Quota de Vendas por Médico</h3><canvas id="cVendasPie"></canvas></div>
+    </div>
+  `;
+
+  // --- KPI: Financial ---
+  document.getElementById('kpiF').innerHTML = [
+    { label: 'Total Vendas',        value: fmt(resumo.vendas_total),        sub: `Média ${fmt(avgVendas)}/dia útil`,  color: 'blue' },
+    { label: 'Total Produção',      value: fmt(resumo.producao_total),      sub: `${workDays} dias com atividade`,    color: 'green' },
+    { label: 'Gap Produção→Vendas', value: fmt(Math.abs(gap)),              sub: gap < 0 ? '▼ Produção acima das vendas' : '▲ Vendas acima da produção', color: gap < 0 ? 'orange' : 'green', sc: gap < 0 ? 'negative' : 'positive' },
+    { label: 'A Pagar Dentistas',   value: fmt(resumo.total_pagar_dentistas), sub: `${pct(resumo.pct_faturacao)} da faturação`, color: 'purple' },
+  ].map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub ${k.sc || ''}">${k.sub}</div>
+    </div>`).join('');
+
+  // --- KPI: Operational ---
+  document.getElementById('kpiO').innerHTML = [
+    { label: 'Consultas Realizadas', value: resumo.consultas_realizadas, sub: `de ${resumo.consultas_agendadas} agendadas`, color: 'blue' },
+    { label: 'Taxa de Comparência',  value: pct(showRate),  sub: showRate >= 75 ? '✓ Dentro do objetivo' : '↓ Abaixo do objetivo', color: showRate >= 75 ? 'green' : 'orange', sc: showRate >= 75 ? 'positive' : 'negative' },
+    { label: 'Taxa de Faltas',       value: pct(faltaRate), sub: `${resumo.faltas} faltas no mês`, color: faltaRate > 8 ? 'red' : 'orange' },
+    { label: 'Taxa de Anulações',    value: pct(anulRate),  sub: `${resumo.consultas_anuladas} anuladas`, color: anulRate > 8 ? 'red' : 'orange' },
+  ].map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub ${k.sc || ''}">${k.sub}</div>
+    </div>`).join('');
+
+  // --- Chart: Daily line ---
+  charts.diario = new Chart(document.getElementById('cDiario'), {
+    type: 'line',
+    data: {
+      labels: (diario || []).map(d => d.data.slice(5)),
+      datasets: [
+        { label: 'Vendas',   data: (diario || []).map(d => +d.vendas),   borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.07)', tension: 0.35, fill: true, pointRadius: 3 },
+        { label: 'Produção', data: (diario || []).map(d => +d.producao), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.07)', tension: 0.35, fill: true, pointRadius: 3 },
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { ticks: { callback: v => '€' + v.toLocaleString('pt-PT') } } }
+    }
+  });
+
+  // --- Chart: Consultation outcomes ---
+  charts.consultas = new Chart(document.getElementById('cConsultas'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Realizadas', 'Anuladas', 'Faltas'],
+      datasets: [{ data: [resumo.consultas_realizadas, resumo.consultas_anuladas, resumo.faltas], backgroundColor: ['#10b981','#f59e0b','#ef4444'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} (${pct(ctx.parsed / resumo.consultas_agendadas * 100)})` } }
+      }
+    }
+  });
+
+  // --- Chart: Sales per doctor (horizontal bar) ---
+  charts.vendasMed = new Chart(document.getElementById('cVendasMed'), {
+    type: 'bar',
+    data: {
+      labels: doctors,
+      datasets: [{ label: 'Vendas', data: doctors.map(d => docMap[d].vendas), backgroundColor: DOC_COLORS, borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => '€' + v.toLocaleString('pt-PT') } } }
+    }
+  });
+
+  // --- Chart: Production per doctor ---
+  charts.prodMed = new Chart(document.getElementById('cProdMed'), {
+    type: 'bar',
+    data: {
+      labels: doctors,
+      datasets: [{ label: 'Produção', data: doctors.map(d => docMap[d].producao), backgroundColor: DOC_COLORS, borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => '€' + v.toLocaleString('pt-PT') } } }
+    }
+  });
+
+  // --- Chart: Payment types ---
+  charts.pagamentos = new Chart(document.getElementById('cPagamentos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Tratamento a tratamento', 'Pronto pagamento', 'Prestações', 'Financiamento'],
+      datasets: [{ data: [resumo.tratamento_tratamento, resumo.pronto_pagamento, resumo.prestacoes, resumo.financiamento], backgroundColor: ['#3b82f6','#10b981','#f59e0b','#8b5cf6'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` } }
+      }
+    }
+  });
+
+  // --- Chart: Sales share pie ---
+  charts.vendasPie = new Chart(document.getElementById('cVendasPie'), {
+    type: 'pie',
+    data: {
+      labels: doctors,
+      datasets: [{ data: doctors.map(d => docMap[d].vendas), backgroundColor: DOC_COLORS, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)} (${pct(ctx.parsed / resumo.vendas_total * 100)})` } }
+      }
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>

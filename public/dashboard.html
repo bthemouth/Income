@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Clínica</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #3b82f6; --green: #10b981; --orange: #f59e0b;
+      --red: #ef4444; --purple: #8b5cf6; --cyan: #06b6d4;
+      --primary: #1e40af; --bg: #f1f5f9; --surface: #fff;
+      --text: #1e293b; --muted: #64748b;
+      --shadow: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07);
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary); color: #fff;
+      padding: .9rem 2rem; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 700; }
+    header .sub { font-size: .75rem; opacity: .65; margin-top: 2px; }
+    .month-sel { display: flex; align-items: center; gap: .5rem; }
+    .month-sel label { font-size: .8rem; opacity: .8; }
+    .month-sel select {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; padding: .3rem .7rem; border-radius: 6px; font-size: .85rem; cursor: pointer; outline: none;
+    }
+    .month-sel select option { background: #1e3a8a; }
+    .btn-sync {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35);
+      color: #fff; padding: .3rem .9rem; border-radius: 6px; font-size: .82rem;
+      cursor: pointer; transition: background .15s; white-space: nowrap;
+    }
+    .btn-sync:hover:not(:disabled) { background: rgba(255,255,255,.25); }
+    .btn-sync:disabled { opacity: .55; cursor: default; }
+    .import-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .import-overlay.open { display: flex; }
+    .import-box {
+      background: #fff; border-radius: 12px; padding: 1.6rem 1.8rem;
+      width: min(480px, 92vw); box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .import-box h2 { font-size: 1rem; margin-bottom: .9rem; color: var(--text); }
+    .import-box input {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: .5rem .75rem; font-size: .85rem; outline: none; margin-bottom: .75rem;
+    }
+    .import-box input:focus { border-color: var(--blue); }
+    .import-actions { display: flex; gap: .6rem; justify-content: flex-end; }
+    .import-actions button {
+      padding: .4rem 1rem; border-radius: 7px; font-size: .85rem; cursor: pointer; border: none;
+    }
+    .btn-cancel { background: #f1f5f9; color: var(--text); }
+    .btn-ok     { background: var(--primary); color: #fff; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+    .section { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1.4rem 0 .6rem; }
+
+    /* KPI */
+    .kpi-row { display: grid; gap: .8rem; }
+    .kpi-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .kpi-row.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .kpi {
+      background: var(--surface); border-radius: 10px; padding: 1rem 1.2rem .9rem;
+      box-shadow: var(--shadow); border-left: 4px solid transparent;
+    }
+    .kpi.blue   { border-color: var(--blue); }
+    .kpi.green  { border-color: var(--green); }
+    .kpi.orange { border-color: var(--orange); }
+    .kpi.red    { border-color: var(--red); }
+    .kpi.purple { border-color: var(--purple); }
+    .kpi .label { font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .4rem; }
+    .kpi .value { font-size: 1.45rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+    .kpi .sub { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+    .kpi .sub.ok  { color: var(--green); font-weight: 600; }
+    .kpi .sub.bad { color: var(--red);   font-weight: 600; }
+    .kpi .sub.warn{ color: var(--orange);font-weight: 600; }
+
+    /* Charts */
+    .chart-row { display: grid; gap: .8rem; margin-top: .8rem; }
+    .chart-row.c2   { grid-template-columns: 2fr 1fr; }
+    .chart-row.c11  { grid-template-columns: 1fr 1fr; }
+    .chart-row.c111 { grid-template-columns: 1fr 1fr 1fr; }
+    .card { background: var(--surface); border-radius: 10px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow); }
+    .card h3 { font-size: .82rem; font-weight: 600; margin-bottom: .9rem; color: var(--text); }
+    .card canvas { max-height: 260px; }
+
+    /* Doctor table */
+    .doctor-wrap { overflow-x: auto; }
+    table.docs {
+      width: 100%; border-collapse: collapse; font-size: .82rem;
+    }
+    table.docs th {
+      text-align: left; padding: .55rem .8rem;
+      font-size: .67rem; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    table.docs td { padding: .55rem .8rem; border-bottom: 1px solid #f1f5f9; }
+    table.docs tr:last-child td { border-bottom: none; }
+    table.docs tr:hover td { background: #f8fafc; }
+    table.docs td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.docs .doctor-name { font-weight: 600; }
+    .badge {
+      display: inline-block; padding: .15rem .5rem; border-radius: 20px;
+      font-size: .7rem; font-weight: 600;
+    }
+    .badge.ok   { background: #d1fae5; color: #065f46; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.bad  { background: #fee2e2; color: #991b1b; }
+
+    .loading { display: flex; align-items: center; justify-content: center; min-height: 260px; color: var(--muted); font-size: .9rem; }
+
+    /* View tabs */
+    .view-tabs { display: flex; gap: .25rem; }
+    .tab {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+      color: rgba(255,255,255,.75); padding: .28rem .75rem; border-radius: 5px;
+      font-size: .8rem; cursor: pointer; transition: all .15s;
+    }
+    .tab.active { background: rgba(255,255,255,.28); color: #fff; border-color: rgba(255,255,255,.5); font-weight:600; }
+    .tab:hover:not(.active) { background: rgba(255,255,255,.2); }
+    .ctrl-group { display: flex; align-items: center; gap: .5rem; }
+
+    @media (max-width: 1100px) {
+      .chart-row.c2, .chart-row.c111 { grid-template-columns: 1fr; }
+      .kpi-row.cols-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 700px) {
+      main { padding: 1rem; }
+      header { padding: .8rem 1rem; }
+      .kpi-row.cols-4, .kpi-row.cols-5 { grid-template-columns: 1fr 1fr; }
+      .chart-row.c11 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Dashboard Clínica</h1>
+    <div class="sub" id="sub">A carregar...</div>
+  </div>
+  <div class="month-sel">
+    <div class="view-tabs">
+      <button id="tab-month" class="tab active" onclick="setView('month')">Mensal</button>
+      <button id="tab-year"  class="tab"        onclick="setView('year')">Anual</button>
+    </div>
+    <div id="ctrl-month" class="ctrl-group">
+      <label for="sel">Mês</label>
+      <select id="sel" onchange="load(this.value)"><option>A carregar...</option></select>
+      <button id="btn-sync" class="btn-sync" onclick="sync()">↻ Actualizar</button>
+      <button class="btn-sync" onclick="openImport()">+ Importar mês</button>
+    </div>
+    <div id="ctrl-year" class="ctrl-group" style="display:none">
+      <label for="yr-sel">Ano</label>
+      <select id="yr-sel" onchange="loadYear(this.value)"><option>—</option></select>
+    </div>
+  </div>
+</header>
+
+<div class="import-overlay" id="importOverlay" onclick="if(event.target===this)closeImport()">
+  <div class="import-box">
+    <h2>Importar novo mês do Google Drive</h2>
+    <input id="importUrl" type="text" placeholder="Cola aqui o link do ficheiro (drive.google.com/…)" />
+    <div class="import-actions">
+      <button class="btn-cancel" onclick="closeImport()">Cancelar</button>
+      <button class="btn-ok" id="btn-import-ok" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<main id="main"><div class="loading">A carregar...</div></main>
+
+<script>
+let CH = {};
+let currentView = 'month';
+
+const fmt    = v => new Intl.NumberFormat('pt-PT', { style:'currency', currency:'EUR' }).format(v||0);
+const pct    = v => `${(+v||0).toFixed(1)}%`;
+const mon    = m => new Date(m+'T12:00:00').toLocaleString('pt-PT',{month:'long',year:'numeric'});
+const monShort = m => new Date(m+'T12:00:00').toLocaleString('pt-PT',{month:'short'}).replace('.','');
+const api    = p => fetch(p).then(r => { if(!r.ok) throw new Error(r.statusText); return r.json(); });
+
+const DOW_PT  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const COLORS  = ['#3b82f6','#10b981','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#ec4899'];
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('tab-month').classList.toggle('active', v==='month');
+  document.getElementById('tab-year').classList.toggle('active',  v==='year');
+  document.getElementById('ctrl-month').style.display = v==='month' ? 'flex' : 'none';
+  document.getElementById('ctrl-year').style.display  = v==='year'  ? 'flex' : 'none';
+  if (v === 'year') {
+    const yr = document.getElementById('yr-sel').value;
+    if (yr && yr !== '—') loadYear(yr);
+  } else {
+    const mes = document.getElementById('sel').value;
+    if (mes && mes !== 'A carregar...' && mes !== 'Sem dados') load(mes);
+  }
+}
+
+async function init() {
+  const months = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
+  const sel = document.getElementById('sel');
+  if (!months.length) { sel.innerHTML='<option>Sem dados</option>'; return; }
+  sel.innerHTML = months.map(r=>`<option value="${r.mes}">${mon(r.mes)}</option>`).join('');
+
+  // populate year selector
+  const years = [...new Set(months.map(r => r.mes.slice(0,4)))];
+  const yrSel = document.getElementById('yr-sel');
+  yrSel.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join('');
+
+  await load(months[months.length - 1].mes);
+}
+
+async function load(mes) {
+  document.getElementById('main').innerHTML = '<div class="loading">A carregar...</div>';
+  Object.values(CH).forEach(c=>c.destroy()); CH={};
+
+  const { resumo, diario, medicos } = await api(`/api/dashboard?mes=${mes}`);
+
+  // ── derived values ──────────────────────────────────────────────────────────
+  const desmarcadas   = +(resumo.consultas_desmarcadas || 0);
+  const agendadas     = resumo.consultas_agendadas;
+  const realizadas    = resumo.consultas_realizadas;
+  const anuladas      = resumo.consultas_anuladas;
+  const faltas        = resumo.faltas;
+  const showRate      = agendadas ? realizadas/agendadas*100 : 0;
+  const desmRate      = agendadas ? desmarcadas/agendadas*100 : 0;
+  const anulRate      = agendadas ? anuladas/agendadas*100 : 0;
+  const faltaRate     = agendadas ? faltas/agendadas*100 : 0;
+  const workDays      = diario.filter(d=>+d.vendas>0).length;
+  const avgVendas     = workDays ? resumo.vendas_total/workDays : 0;
+  const gap           = resumo.producao_total - resumo.vendas_total; // positive = uncollected
+
+  // weekly totals (weeks 1-5 by calendar week of month)
+  const weeks = [[],[],[],[],[]];
+  diario.forEach(d => {
+    const w = Math.min(Math.ceil(parseInt(d.data.slice(8))/7), 5) - 1;
+    weeks[w].push(d);
+  });
+  const wkV = weeks.map(w => w.reduce((s,d)=>s+(+d.vendas),0));
+  const wkP = weeks.map(w => w.reduce((s,d)=>s+(+d.producao),0));
+  const wkLabels = ['Sem.1','Sem.2','Sem.3','Sem.4','Sem.5'].slice(0, weeks.filter(w=>w.length).length || 4);
+
+  // day-of-week totals
+  const dow = Array(7).fill(null).map(()=>({v:0,p:0,n:0}));
+  diario.forEach(d => {
+    const i = new Date(d.data+'T12:00:00').getDay();
+    dow[i].v += +d.vendas; dow[i].p += +d.producao;
+    if(+d.vendas>0||+d.producao>0) dow[i].n++;
+  });
+  // only show active weekdays
+  const activeDow = DOW_PT.map((name,i)=>({name,i,...dow[i]})).filter(d=>d.n>0);
+
+  // cumulative
+  let cumV=0, cumP=0;
+  const cumDays=[], cumVals=[], cumProd=[];
+  diario.forEach(d=>{ cumV+=+d.vendas; cumP+=+d.producao; cumDays.push(d.data.slice(8)); cumVals.push(cumV); cumProd.push(cumP); });
+
+  // active doctors
+  const activeDocs = medicos.filter(m=>m.producao_total>0||m.vendas_total>0);
+
+  // ── layout ──────────────────────────────────────────────────────────────────
+  document.getElementById('sub').textContent = `${mon(mes)} · ${new Date().toLocaleDateString('pt-PT')}`;
+
+  document.getElementById('main').innerHTML = `
+    <p class="section">Financeiro</p>
+    <div class="kpi-row cols-4" id="kF"></div>
+
+    <p class="section">Consultas</p>
+    <div class="kpi-row cols-5" id="kC"></div>
+
+    <p class="section">Evolução</p>
+    <div class="chart-row c2">
+      <div class="card"><h3>Vendas acumuladas vs Produção acumulada</h3><canvas id="cCum"></canvas></div>
+      <div class="card"><h3>Consultas — distribuição (${agendadas} agendadas)</h3><canvas id="cPie"></canvas></div>
+    </div>
+
+    <div class="chart-row c11">
+      <div class="card"><h3>Vendas e Produção por semana do mês</h3><canvas id="cWeek"></canvas></div>
+      <div class="card"><h3>Vendas e Produção por dia da semana</h3><canvas id="cDow"></canvas></div>
+    </div>
+
+    <p class="section" id="secDocs">Médicos — Produção e Custos</p>
+    <div class="card doctor-wrap">
+      <table class="docs" id="tDocs"></table>
+    </div>
+  `;
+
+  // ── KPIs: Financial ─────────────────────────────────────────────────────────
+  document.getElementById('kF').innerHTML = [
+    { label:'Total Vendas (cashflow)',  value:fmt(resumo.vendas_total),          sub:`Média ${fmt(avgVendas)}/dia útil`, cls:'blue' },
+    { label:'Total Faturado',            value:fmt(resumo.producao_total),         sub:`${workDays} dias com atividade`,   cls:'green' },
+    { label:'Diferença Produção',       value:fmt(gap),                            sub:'Faturado ainda não recebido',      cls:'orange', sc:'warn' },
+    { label:'Pago a Dentistas',        value:fmt(resumo.total_pagar_dentistas),   sub:`${pct(resumo.pct_faturacao)} da produção`, cls:'purple' },
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub ${k.sc||''}">${k.sub}</div></div>`).join('');
+
+  // ── KPIs: Consultas ──────────────────────────────────────────────────────────
+  document.getElementById('kC').innerHTML = [
+    { label:'Agendadas',    value:agendadas,  sub:'total do mês',                                          cls:'blue' },
+    { label:'Realizadas',   value:realizadas, sub:pct(showRate),   sc: showRate>=75?'ok':'bad',            cls: showRate>=75?'green':'red' },
+    { label:'Desmarcadas',  value:desmarcadas,sub:pct(desmRate),   sc: desmRate>15?'bad':'warn',           cls: desmRate>15?'red':'orange' },
+    { label:'Anuladas',     value:anuladas,   sub:pct(anulRate),   sc: anulRate>8?'bad':'warn',            cls: anulRate>8?'red':'orange' },
+    { label:'Faltas',       value:faltas,     sub:pct(faltaRate),  sc: faltaRate>8?'bad':'warn',           cls: faltaRate>8?'red':'orange' },
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub ${k.sc||''}">${k.sub}</div></div>`).join('');
+
+  // ── Chart: Cumulative ───────────────────────────────────────────────────────
+  CH.cum = new Chart(document.getElementById('cCum'),{
+    type:'line',
+    data:{ labels:cumDays, datasets:[
+      {label:'Vendas acumuladas', data:cumVals, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.07)', fill:true, tension:.3, pointRadius:2},
+      {label:'Produção acumulada',data:cumProd, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.07)', fill:true, tension:.3, pointRadius:2},
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}}} }
+  });
+
+  // ── Chart: Pie consultas (4 categories = 100%) ──────────────────────────────
+  CH.pie = new Chart(document.getElementById('cPie'),{
+    type:'doughnut',
+    data:{ labels:['Realizadas','Desmarcadas','Anuladas','Faltas'],
+      datasets:[{data:[realizadas,desmarcadas,anuladas,faltas], backgroundColor:['#10b981','#f59e0b','#8b5cf6','#ef4444'], borderWidth:0}]
+    },
+    options:{ responsive:true,
+      plugins:{ legend:{position:'bottom'},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed} (${pct(ctx.parsed/agendadas*100)})`}}
+      }
+    }
+  });
+
+  // ── Chart: Weekly ───────────────────────────────────────────────────────────
+  const wkL = wkLabels.length ? wkLabels : ['Sem.1','Sem.2','Sem.3','Sem.4'];
+  CH.week = new Chart(document.getElementById('cWeek'),{
+    type:'bar',
+    data:{ labels:wkL, datasets:[
+      {label:'Vendas',   data:wkV.slice(0,wkL.length), backgroundColor:'rgba(59,130,246,.75)', borderRadius:4},
+      {label:'Produção', data:wkP.slice(0,wkL.length), backgroundColor:'rgba(16,185,129,.75)', borderRadius:4},
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}}} }
+  });
+
+  // ── Chart: Day-of-week ──────────────────────────────────────────────────────
+  CH.dow = new Chart(document.getElementById('cDow'),{
+    type:'bar',
+    data:{ labels:activeDow.map(d=>d.name), datasets:[
+      {label:'Vendas',   data:activeDow.map(d=>d.v), backgroundColor:'rgba(59,130,246,.75)', borderRadius:4},
+      {label:'Produção', data:activeDow.map(d=>d.p), backgroundColor:'rgba(16,185,129,.75)', borderRadius:4},
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}}} }
+  });
+
+  // ── Doctor table ─────────────────────────────────────────────────────────────
+  document.getElementById('secDocs').textContent = `Médicos — Produção e Custos (${mon(mes)})`;
+
+  const totProd   = activeDocs.reduce((s,m)=>s+m.producao_total,0);
+  const tableRows = activeDocs.map(m=>{
+    const prodDia    = m.dias_producao>0 ? m.producao_total/m.dias_producao : 0;
+    const prodPac    = m.pacientes>0 ? m.producao_total/m.pacientes : 0;
+    const pctProd    = m.producao_total>0 ? m.pagamento_medico/m.producao_total*100 : 0;
+    const netClinica = m.producao_total - m.pagamento_medico - m.laboratorio;
+    const quota      = totProd>0 ? m.producao_total/totProd*100 : 0;
+    const pctBadge   = pctProd>40?'bad':pctProd>34?'warn':'ok';
+    const pacDia     = m.dias_producao>0 && m.pacientes>0 ? (m.pacientes/m.dias_producao).toFixed(1) : '—';
+    return `<tr>
+      <td class="doctor-name">${m.medico}</td>
+      <td class="num">${m.pacientes||'—'}</td>
+      <td class="num">${pacDia}</td>
+      <td class="num">${fmt(m.producao_total)}</td>
+      <td class="num">${m.dias_producao}</td>
+      <td class="num">${fmt(prodDia)}</td>
+      <td class="num">${fmt(prodPac)}</td>
+      <td class="num">${fmt(m.pagamento_medico)}</td>
+      <td class="num"><span class="badge ${pctBadge}">${pct(pctProd)}</span></td>
+      <td class="num">${fmt(m.laboratorio)}</td>
+      <td class="num" style="font-weight:600;color:#059669">${fmt(netClinica)}</td>
+      <td class="num">${pct(quota)}</td>
+    </tr>`;
+  }).join('');
+
+  const totPac = activeDocs.reduce((s,m)=>s+(m.pacientes||0),0);
+  const totPag = activeDocs.reduce((s,m)=>s+m.pagamento_medico,0);
+  const totLab = activeDocs.reduce((s,m)=>s+m.laboratorio,0);
+  const totNet = activeDocs.reduce((s,m)=>s+(m.producao_total-m.pagamento_medico-m.laboratorio),0);
+
+  document.getElementById('tDocs').innerHTML = `
+    <thead><tr>
+      <th>Médico</th><th>Pac.</th><th>Pac./Dia</th><th>Produção</th><th>Dias</th><th>Prod./Dia</th>
+      <th>Prod./Pac.</th><th>Pago Médico</th><th>% Prod.</th><th>Laboratório</th>
+      <th>Net Clínica</th><th>Quota</th>
+    </tr></thead>
+    <tbody>${tableRows}</tbody>
+    <tfoot style="background:#f8fafc;font-weight:700">
+      <tr>
+        <td>Total</td>
+        <td class="num">${totPac}</td>
+        <td class="num">—</td>
+        <td class="num">${fmt(totProd)}</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">${fmt(totPac>0?totProd/totPac:0)}</td>
+        <td class="num">${fmt(totPag)}</td>
+        <td class="num">—</td>
+        <td class="num">${fmt(totLab)}</td>
+        <td class="num" style="color:#059669">${fmt(totNet)}</td>
+        <td class="num">100%</td>
+      </tr>
+    </tfoot>`;
+}
+
+async function loadYear(ano) {
+  document.getElementById('main').innerHTML = '<div class="loading">A carregar ano ' + ano + '…</div>';
+  Object.values(CH).forEach(c=>c.destroy()); CH={};
+
+  const { resumos, medicos } = await api(`/api/yearly?ano=${ano}`);
+
+  if (!resumos.length) {
+    document.getElementById('main').innerHTML = '<div class="loading">Sem dados para ' + ano + '</div>';
+    return;
+  }
+
+  // ── Aggregate totals ─────────────────────────────────────────────────────────
+  const totalVendas = resumos.reduce((s,r)=>s+(+r.vendas_total||0),0);
+  const totalProd   = resumos.reduce((s,r)=>s+(+r.producao_total||0),0);
+  const totalLab    = resumos.reduce((s,r)=>s+(+r.pagamento_laboratorio||0),0);
+  const totalPagar  = resumos.reduce((s,r)=>s+(+r.total_pagar_dentistas||0),0);
+  const gap         = totalProd - totalVendas;
+  const pctFat      = totalProd > 0 ? totalPagar/totalProd*100 : 0;
+
+  // consultation totals
+  const totalAg   = resumos.reduce((s,r)=>s+(+r.consultas_agendadas||0),0);
+  const totalReal = resumos.reduce((s,r)=>s+(+r.consultas_realizadas||0),0);
+  const totalDesm = resumos.reduce((s,r)=>s+(+r.consultas_desmarcadas||0),0);
+  const totalAn   = resumos.reduce((s,r)=>s+(+r.consultas_anuladas||0),0);
+  const totalFalt = resumos.reduce((s,r)=>s+(+r.faltas||0),0);
+
+  // per-month labels + series
+  const mLabels = resumos.map(r => monShort(r.mes));
+  const mVendas = resumos.map(r => +(r.vendas_total||0));
+  const mProd   = resumos.map(r => +(r.producao_total||0));
+
+  // cumulative
+  let cV=0, cP=0;
+  const cumVendas = mVendas.map(v=>(cV+=v,cV));
+  const cumProd   = mProd.map(p=>(cP+=p,cP));
+
+  // payment types per month
+  const mTrat  = resumos.map(r=>+(r.tratamento_tratamento||0));
+  const mFin   = resumos.map(r=>+(r.financiamento||0));
+  const mPrest = resumos.map(r=>+(r.prestacoes||0));
+  const mPP    = resumos.map(r=>+(r.pronto_pagamento||0));
+
+  // doctor aggregates
+  const docMap = {};
+  for (const m of medicos) {
+    if (!docMap[m.medico]) docMap[m.medico] = { vendas:0, producao:0, lab:0, dias:0, pagamento:0, meses:0, pacientes:0 };
+    const d = docMap[m.medico];
+    d.vendas    += +(m.vendas_total||0);
+    d.producao  += +(m.producao_total||0);
+    d.lab       += +(m.laboratorio||0);
+    d.dias      += +(m.dias_producao||0);
+    d.pagamento += +(m.pagamento_medico||0);
+    d.pacientes += +(m.pacientes||0);
+    if (+(m.producao_total||0) > 0) d.meses++;
+  }
+  const docArr = Object.entries(docMap)
+    .map(([medico,d])=>({medico,...d}))
+    .filter(d=>d.producao>0)
+    .sort((a,b)=>b.producao-a.producao);
+
+  const totDocProd = docArr.reduce((s,d)=>s+d.producao,0);
+  const totDocPag  = docArr.reduce((s,d)=>s+d.pagamento,0);
+  const totDocLab  = docArr.reduce((s,d)=>s+d.lab,0);
+  const totDocNet  = docArr.reduce((s,d)=>s+(d.producao-d.pagamento-d.lab),0);
+
+  // ── render subtitle ──────────────────────────────────────────────────────────
+  document.getElementById('sub').textContent = `Ano ${ano} · ${resumos.length} ${resumos.length===1?'mês':'meses'}`;
+
+  // ── layout ───────────────────────────────────────────────────────────────────
+  document.getElementById('main').innerHTML = `
+    <p class="section">Financeiro — ${ano}</p>
+    <div class="kpi-row cols-4" id="ykF"></div>
+
+    <p class="section">Evolução mensal</p>
+    <div class="card"><h3>Vendas e Produção por mês</h3><canvas id="ycBar" style="max-height:240px"></canvas></div>
+    <div class="card" style="margin-top:.8rem"><h3>Acumulado anual</h3><canvas id="ycCum" style="max-height:380px"></canvas></div>
+
+    <p class="section">Tipos de pagamento por mês</p>
+    <div class="card"><h3>Vendas por tipo de pagamento</h3><canvas id="ycTipo" style="max-height:220px"></canvas></div>
+
+    <p class="section">Consultas — ${ano}</p>
+    <div class="kpi-row cols-5" id="ykC"></div>
+    <div class="chart-row c2" style="margin-top:.8rem">
+      <div class="card"><h3>Agendadas vs Realizadas por mês</h3><canvas id="ycConsult" style="max-height:240px"></canvas></div>
+      <div class="card"><h3>Diferença Agendadas − Realizadas por mês</h3><canvas id="ycConsultDiff" style="max-height:240px"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:.8rem"><h3>Taxas de perda por mês</h3><canvas id="ycConsultPct" style="max-height:220px"></canvas></div>
+
+    <p class="section">Médicos — Totais ${ano}</p>
+    <div class="card doctor-wrap">
+      <table class="docs" id="ytDocs"></table>
+    </div>
+  `;
+
+  // ── KPIs ─────────────────────────────────────────────────────────────────────
+  document.getElementById('ykF').innerHTML = [
+    { label:'Total Vendas',    value:fmt(totalVendas), sub:`${resumos.length} meses · méd. ${fmt(totalVendas/resumos.length)}/mês`, cls:'blue' },
+    { label:'Total Faturado',  value:fmt(totalProd),   sub:`Diferença Produção ${fmt(gap)}`,                                       cls:'green' },
+    { label:'Laboratório',     value:fmt(totalLab),    sub:`${totalProd>0?pct(totalLab/totalProd*100):'—'} da produção`,           cls:'orange' },
+    { label:'Pago a Dentistas',value:fmt(totalPagar),  sub:`${pct(pctFat)} da produção`,                                          cls:'purple' },
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('');
+
+  // ── KPIs: Consultas ──────────────────────────────────────────────────────────
+  document.getElementById('ykC').innerHTML = [
+    { label:'Agendadas',   value:totalAg,   sub:`méd. ${Math.round(totalAg/resumos.length)}/mês`,            cls:'blue'   },
+    { label:'Realizadas',  value:totalReal, sub:pct(totalAg?totalReal/totalAg*100:0),                        cls:'green'  },
+    { label:'Desmarcadas', value:totalDesm, sub:pct(totalAg?totalDesm/totalAg*100:0),                        cls:'orange' },
+    { label:'Anuladas',    value:totalAn,   sub:pct(totalAg?totalAn/totalAg*100:0),                          cls:'purple' },
+    { label:'Faltas',      value:totalFalt, sub:pct(totalAg?totalFalt/totalAg*100:0),                        cls:'red'    },
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('');
+
+  // ── Chart: realizadas por mês ────────────────────────────────────────────────
+  CH.yconsult = new Chart(document.getElementById('ycConsult'),{
+    type:'line',
+    data:{ labels:mLabels, datasets:[
+      { label:'Agendadas',  data:resumos.map(r=>+(r.consultas_agendadas||0)),  borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.07)',  tension:.3, fill:true,  pointRadius:4 },
+      { label:'Realizadas', data:resumos.map(r=>+(r.consultas_realizadas||0)), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.12)', tension:.3, fill:true, pointRadius:4 },
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}},
+      scales:{y:{min:500, max:1300}} }
+  });
+
+  // ── Chart: taxas de perda (%) por mês ────────────────────────────────────────
+  CH.yconsultPct = new Chart(document.getElementById('ycConsultPct'),{
+    type:'line',
+    data:{ labels:mLabels, datasets:[
+      { label:'% Desmarcadas', data:resumos.map(r=>{ const ag=+(r.consultas_agendadas||0); return ag?Math.round(+(r.consultas_desmarcadas||0)/ag*1000)/10:0; }), borderColor:'#f59e0b', backgroundColor:'transparent', tension:.3, fill:false, pointRadius:4 },
+      { label:'% Anuladas',    data:resumos.map(r=>{ const ag=+(r.consultas_agendadas||0); return ag?Math.round(+(r.consultas_anuladas||0)/ag*1000)/10:0; }),    borderColor:'#8b5cf6', backgroundColor:'transparent', tension:.3, fill:false, pointRadius:4 },
+      { label:'% Faltas',      data:resumos.map(r=>{ const ag=+(r.consultas_agendadas||0); return ag?Math.round(+(r.faltas||0)/ag*1000)/10:0; }),                borderColor:'#ef4444', backgroundColor:'transparent', tension:.3, fill:false, pointRadius:4 },
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}},
+      scales:{y:{beginAtZero:true, ticks:{callback:v=>v+'%'}}} }
+  });
+
+  // ── Chart: diferença agendadas − realizadas ──────────────────────────────────
+  CH.yconsultDiff = new Chart(document.getElementById('ycConsultDiff'),{
+    type:'line',
+    data:{ labels:mLabels, datasets:[
+      { label:'Diferença', data:resumos.map(r=>+(r.consultas_agendadas||0)-+(r.consultas_realizadas||0)),
+        borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.10)', tension:.3, fill:true, pointRadius:4 },
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}},
+      scales:{y:{beginAtZero:true}} }
+  });
+
+  // ── Chart: monthly bar ───────────────────────────────────────────────────────
+  CH.ybar = new Chart(document.getElementById('ycBar'),{
+    type:'line',
+    data:{ labels:mLabels, datasets:[
+      {label:'Vendas',   data:mVendas, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.08)', fill:true, tension:.3, pointRadius:4},
+      {label:'Produção', data:mProd,   borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.08)', fill:true, tension:.3, pointRadius:4},
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}}} }
+  });
+
+  // ── Chart: cumulative ────────────────────────────────────────────────────────
+  CH.ycum = new Chart(document.getElementById('ycCum'),{
+    type:'line',
+    data:{ labels:mLabels, datasets:[
+      {label:'Vendas acumuladas', data:cumVendas, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.07)', fill:true, tension:.3, pointRadius:3},
+      {label:'Produção acumulada',data:cumProd,   borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.07)', fill:true, tension:.3, pointRadius:3},
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}}} }
+  });
+
+  // ── Chart: payment types stacked bar ────────────────────────────────────────
+  CH.ytipo = new Chart(document.getElementById('ycTipo'),{
+    type:'bar',
+    data:{ labels:mLabels, datasets:[
+      {label:'Trat. a trat.', data:mTrat,  backgroundColor:'rgba(59,130,246,.82)', borderRadius:3, stack:'s'},
+      {label:'Pronto pag.',   data:mPP,    backgroundColor:'rgba(16,185,129,.82)', borderRadius:3, stack:'s'},
+      {label:'Prestações',    data:mPrest, backgroundColor:'rgba(245,158,11,.82)', borderRadius:3, stack:'s'},
+      {label:'Financiamento', data:mFin,   backgroundColor:'rgba(139,92,246,.82)', borderRadius:3, stack:'s'},
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ x:{stacked:true}, y:{stacked:true, ticks:{callback:v=>'€'+v.toLocaleString('pt-PT')}} } }
+  });
+
+  // ── Doctor table ─────────────────────────────────────────────────────────────
+  const docRows = docArr.map(d => {
+    const prodDia = d.dias>0 ? d.producao/d.dias : 0;
+    const prodPac = d.pacientes>0 ? d.producao/d.pacientes : 0;
+    const pctP    = d.producao>0 ? d.pagamento/d.producao*100 : 0;
+    const net     = d.producao - d.pagamento - d.lab;
+    const quota   = totDocProd>0 ? d.producao/totDocProd*100 : 0;
+    const badge   = pctP>40?'bad':pctP>34?'warn':'ok';
+    return `<tr>
+      <td class="doctor-name">${d.medico}</td>
+      <td class="num">${d.meses}</td>
+      <td class="num">${d.dias}</td>
+      <td class="num">${d.pacientes||'—'}</td>
+      <td class="num">${fmt(d.producao)}</td>
+      <td class="num">${fmt(prodDia)}</td>
+      <td class="num">${fmt(prodPac)}</td>
+      <td class="num">${fmt(d.vendas)}</td>
+      <td class="num">${fmt(d.pagamento)}</td>
+      <td class="num"><span class="badge ${badge}">${pct(pctP)}</span></td>
+      <td class="num">${fmt(d.lab)}</td>
+      <td class="num" style="font-weight:600;color:#059669">${fmt(net)}</td>
+      <td class="num">${pct(quota)}</td>
+    </tr>`;
+  }).join('');
+
+  const totDocPac = docArr.reduce((s,d)=>s+d.pacientes,0);
+  document.getElementById('ytDocs').innerHTML = `
+    <thead><tr>
+      <th>Médico</th><th>Meses</th><th>Dias</th><th>Pac.</th><th>Produção</th><th>Prod./Dia</th>
+      <th>Prod./Pac.</th><th>Vendas</th><th>Pago Médico</th><th>% Prod.</th><th>Laboratório</th>
+      <th>Net Clínica</th><th>Quota</th>
+    </tr></thead>
+    <tbody>${docRows}</tbody>
+    <tfoot style="background:#f8fafc;font-weight:700"><tr>
+      <td>Total</td><td class="num">—</td><td class="num">—</td>
+      <td class="num">${totDocPac}</td>
+      <td class="num">${fmt(totDocProd)}</td><td class="num">—</td>
+      <td class="num">${fmt(totDocPac>0?totDocProd/totDocPac:0)}</td>
+      <td class="num">${fmt(totalVendas)}</td>
+      <td class="num">${fmt(totDocPag)}</td><td class="num">—</td>
+      <td class="num">${fmt(totDocLab)}</td>
+      <td class="num" style="color:#059669">${fmt(totDocNet)}</td>
+      <td class="num">100%</td>
+    </tr></tfoot>`;
+}
+
+function openImport() {
+  document.getElementById('importUrl').value = '';
+  document.getElementById('importOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('importUrl').focus(), 50);
+}
+function closeImport() {
+  document.getElementById('importOverlay').classList.remove('open');
+}
+async function doImport() {
+  const url = document.getElementById('importUrl').value.trim();
+  if (!url) return;
+  const btn = document.getElementById('btn-import-ok');
+  btn.disabled = true; btn.textContent = 'A importar…';
+  try {
+    const r = await fetch(`/api/import?url=${encodeURIComponent(url)}`, { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    closeImport();
+    // reload months list and jump to the new month
+    const months = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
+    const sel = document.getElementById('sel');
+    sel.innerHTML = months.map(m => `<option value="${m.mes}">${mon(m.mes)}</option>`).join('');
+    const newMes = d.mes;
+    if (newMes) {
+      const opt = [...sel.options].find(o => o.value.startsWith(newMes));
+      if (opt) { sel.value = opt.value; await load(opt.value); }
+    }
+    alert(`✓ ${d.file}\n${d.transactions} transacções importadas`);
+  } catch(e) {
+    alert('Erro ao importar:\n' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Importar';
+  }
+}
+
+async function sync() {
+  const selVal = document.getElementById('sel').value;
+  const mes    = selVal.slice(0, 7);
+  if (!mes || mes === 'A carregar...' || mes === 'Sem dados') return;
+  const btn = document.getElementById('btn-sync');
+  btn.disabled = true;
+  btn.textContent = '↻ A actualizar…';
+  try {
+    const r = await fetch(`/api/sync?mes=${mes}`, { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    btn.textContent = `↻ OK (${d.transactions} transacções)`;
+    await load(selVal);
+  } catch (e) {
+    btn.textContent = '↻ Erro';
+    alert('Erro ao actualizar:\n' + e.message);
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = '↻ Actualizar'; }, 4000);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
