@@ -64,6 +64,9 @@ const DOCTOR_MAP = {
   'Dra Andreia':           'Dra Andreia',
   'Dra. Andreia':          'Dra Andreia',
   'Andreia':               'Dra Andreia',
+  'Dra Rita':              'Dra Rita',
+  'Dra. Rita':             'Dra Rita',
+  'Rita':                  'Dra Rita',
 };
 
 const STOP_WORDS  = ['verificado', 'total recebido', 'total'];

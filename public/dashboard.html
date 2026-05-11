@@ -154,6 +154,8 @@
       <button id="tab-year"  class="tab"        onclick="setView('year')">Anual</button>
     </div>
     <div id="ctrl-month" class="ctrl-group">
+      <label for="sel-year">Ano</label>
+      <select id="sel-year" onchange="onYearChange(this.value)"><option>—</option></select>
       <label for="sel">Mês</label>
       <select id="sel" onchange="load(this.value)"><option>A carregar...</option></select>
       <button id="btn-sync" class="btn-sync" onclick="sync()">↻ Actualizar</button>
@@ -182,6 +184,16 @@
 <script>
 let CH = {};
 let currentView = 'month';
+let _allMonths = [];
+
+const monName = m => new Date(m+'T12:00:00').toLocaleString('pt-PT',{month:'long'});
+
+function onYearChange(year) {
+  const sel = document.getElementById('sel');
+  const filtered = _allMonths.filter(m => m.mes.startsWith(year));
+  sel.innerHTML = filtered.map(r => `<option value="${r.mes}">${monName(r.mes)}</option>`).join('');
+  if (filtered.length) load(filtered[filtered.length - 1].mes);
+}
 
 const fmt    = v => new Intl.NumberFormat('pt-PT', { style:'currency', currency:'EUR' }).format(v||0);
 const pct    = v => `${(+v||0).toFixed(1)}%`;
@@ -208,17 +220,25 @@ function setView(v) {
 }
 
 async function init() {
-  const months = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
+  _allMonths = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
   const sel = document.getElementById('sel');
-  if (!months.length) { sel.innerHTML='<option>Sem dados</option>'; return; }
-  sel.innerHTML = months.map(r=>`<option value="${r.mes}">${mon(r.mes)}</option>`).join('');
+  if (!_allMonths.length) { sel.innerHTML='<option>Sem dados</option>'; return; }
 
-  // populate year selector
-  const years = [...new Set(months.map(r => r.mes.slice(0,4)))];
+  const years = [...new Set(_allMonths.map(r => r.mes.slice(0,4)))];
+
+  // monthly view: year selector
+  const selYear = document.getElementById('sel-year');
+  selYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  const latestYear = years[years.length - 1];
+  selYear.value = latestYear;
+  const monthsForYear = _allMonths.filter(m => m.mes.startsWith(latestYear));
+  sel.innerHTML = monthsForYear.map(r => `<option value="${r.mes}">${monName(r.mes)}</option>`).join('');
+
+  // annual view: year selector
   const yrSel = document.getElementById('yr-sel');
-  yrSel.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  yrSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
 
-  await load(months[months.length - 1].mes);
+  await load(monthsForYear[monthsForYear.length - 1].mes);
 }
 
 async function load(mes) {
@@ -300,7 +320,7 @@ async function load(mes) {
   document.getElementById('kF').innerHTML = [
     { label:'Total Vendas (cashflow)',  value:fmt(resumo.vendas_total),          sub:`Média ${fmt(avgVendas)}/dia útil`, cls:'blue' },
     { label:'Total Faturado',            value:fmt(resumo.producao_total),         sub:`${workDays} dias com atividade`,   cls:'green' },
-    { label:'Diferença Produção',       value:fmt(gap),                            sub:'Faturado ainda não recebido',      cls:'orange', sc:'warn' },
+    { label:'Diferença Produção',       value:fmt(gap),                            sub:'',                                 cls:'orange', sc:'warn' },
     { label:'Pago a Dentistas',        value:fmt(resumo.total_pagar_dentistas),   sub:`${pct(resumo.pct_faturacao)} da produção`, cls:'purple' },
   ].map(k=>`<div class="kpi ${k.cls}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub ${k.sc||''}">${k.sub}</div></div>`).join('');
 
@@ -668,10 +688,16 @@ async function doImport() {
     if (!r.ok) throw new Error(d.error || r.statusText);
     closeImport();
     // reload months list and jump to the new month
-    const months = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
-    const sel = document.getElementById('sel');
-    sel.innerHTML = months.map(m => `<option value="${m.mes}">${mon(m.mes)}</option>`).join('');
+    _allMonths = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
+    const years = [...new Set(_allMonths.map(r => r.mes.slice(0,4)))];
+    const selYear = document.getElementById('sel-year');
+    selYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
     const newMes = d.mes;
+    const newYear = newMes ? newMes.slice(0,4) : years[years.length-1];
+    selYear.value = newYear;
+    const sel = document.getElementById('sel');
+    const filtered = _allMonths.filter(m => m.mes.startsWith(newYear));
+    sel.innerHTML = filtered.map(m => `<option value="${m.mes}">${monName(m.mes)}</option>`).join('');
     if (newMes) {
       const opt = [...sel.options].find(o => o.value.startsWith(newMes));
       if (opt) { sel.value = opt.value; await load(opt.value); }

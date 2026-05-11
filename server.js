@@ -25,6 +25,7 @@ const DOCTOR_RATES = {
   'Dra Francisca':         { default: 0.35, from: { '2026-05': 0.40 } },
   'Dr. Ricardo Melo':      { default: 0.35 },
   'Dra Andreia':           { default: 0.35 },
+  'Dra Rita':              { default: 0.35 },
 };
 
 function getDoctorRate(medico, mesMes) {
@@ -109,14 +110,13 @@ async function runSync(fileId, mes) {
   await sbUpsert('clinica_medico_mensal',
     Object.entries(byDoc).map(([medico, d]) => {
       const pag = calcPagamento(medico, mesMes, d.producao, d.lab);
-      const row = {
+      if (pag === null) console.warn(`  [WARN] Taxa desconhecida para "${medico}" — pagamento_medico a 0`);
+      return {
         mes: mesMes, medico,
         vendas_total: d.vendas, producao_total: d.producao,
         laboratorio: d.lab, dias_producao: d.dias.size, dias_vendas: d.dias.size,
+        pagamento_medico: pag ?? 0,
       };
-      if (pag !== null) row.pagamento_medico = pag;
-      else console.warn(`  [WARN] Taxa desconhecida para "${medico}" — pagamento_medico não actualizado`);
-      return row;
     }),
     'mes,medico'
   );
