@@ -344,6 +344,10 @@ app.get('/api/yearly', async (req, res) => {
   }
 });
 
+app.get('/api/config', (req, res) => {
+  res.json({ expensesUrl: process.env.EXPENSES_URL || 'http://localhost:3000' });
+});
+
 app.listen(PORT, () => {
   console.log(`Dashboard → http://localhost:${PORT}`);
 });

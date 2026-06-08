@@ -143,6 +143,11 @@
 </head>
 <body>
 
+<div id="app-switcher" style="background:#0f172a;display:flex;align-items:center;gap:4px;padding:5px 20px;">
+  <a id="lnk-despesas" href="http://localhost:3000" style="color:#94a3b8;text-decoration:none;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:6px;transition:background .15s;">Despesas</a>
+  <span style="color:#38bdf8;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:6px;background:rgba(56,189,248,.12);">Receitas</span>
+</div>
+
 <header>
   <div>
     <h1>Dashboard Clínica</h1>
@@ -220,6 +225,10 @@ function setView(v) {
 }
 
 async function init() {
+  api('/api/config').then(cfg => {
+    if (cfg && cfg.expensesUrl) document.getElementById('lnk-despesas').href = cfg.expensesUrl;
+  }).catch(() => {});
+
   _allMonths = (await api('/api/months') || []).sort((a,b) => a.mes.localeCompare(b.mes));
   const sel = document.getElementById('sel');
   if (!_allMonths.length) { sel.innerHTML='<option>Sem dados</option>'; return; }
