@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAB — Clínica da Avenida Barcelos</title>
+<meta name="description" content="CAB — Clínica da Avenida Barcelos. O dentista que faz sorrir. Implantes, alinhadores invisíveis e estética dentária em Barcelos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1B3BEC;
+  --coral:#FF6B4A;
+  --cream:#FFF6E9;
+  --mint:#B8F5DD;
+  --black:#101014;
+  --yellow:#FFD447;
+  --display:'Archivo Black',sans-serif;
+  --body:'Archivo',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--cream);color:var(--black);overflow-x:hidden}
+::selection{background:var(--yellow);color:var(--black)}
+
+/* ---------- Loader ---------- */
+.loader{position:fixed;inset:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);pointer-events:none}
+.loader i{background:var(--blue);transform:scaleY(1);transform-origin:top;transition:transform .7s cubic-bezier(.77,0,.18,1)}
+.loader i:nth-child(2){transition-delay:.06s}.loader i:nth-child(3){transition-delay:.12s}.loader i:nth-child(4){transition-delay:.18s}.loader i:nth-child(5){transition-delay:.24s}
+body.go .loader i{transform:scaleY(0)}
+.loader-word{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1001;font-family:var(--display);color:var(--cream);font-size:clamp(30px,7vw,80px);letter-spacing:-.02em;transition:opacity .4s;pointer-events:none}
+body.go .loader-word{opacity:0}
+
+/* ---------- Nav ---------- */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:6px;background:var(--black);border-radius:100px;padding:8px;box-shadow:0 12px 40px rgba(16,16,20,.25);transition:top .4s}
+nav a{font-size:13px;font-weight:700;text-decoration:none;color:var(--cream);padding:10px 18px;border-radius:100px;transition:background .3s,color .3s;white-space:nowrap}
+nav a:hover{background:rgba(255,246,233,.14)}
+nav a.cta{background:var(--coral);color:var(--black)}
+nav a.cta:hover{background:var(--yellow)}
+nav .brand{font-family:var(--display);letter-spacing:.02em;background:var(--cream);color:var(--black)}
+@media(max-width:720px){nav a:not(.cta):not(.brand){display:none}}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100svh;background:var(--blue);color:var(--cream);display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding:110px 4vw 130px}
+.hero h1{font-family:var(--display);font-size:clamp(56px,13vw,190px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;position:relative;z-index:2}
+.hero h1 .row{display:flex;align-items:center;gap:3vw;overflow:hidden}
+.hero h1 .word{display:inline-block;transform:translateY(120%) rotate(4deg);transition:transform 1s cubic-bezier(.22,1,.36,1)}
+body.go .hero h1 .word{transform:none}
+.hero h1 .row:nth-child(2) .word{transition-delay:.1s;color:var(--yellow)}
+.hero h1 .row:nth-child(3) .word{transition-delay:.2s}
+.hero h1 .row:nth-child(2){margin-left:8vw}
+.smile-badge{width:clamp(70px,10vw,140px);aspect-ratio:1;flex:0 0 auto;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:6vh;position:relative;z-index:2;flex-wrap:wrap}
+.hero-note{max-width:340px;font-size:16px;line-height:1.6;font-weight:500;opacity:.92}
+.big-btn{font-family:var(--display);font-size:clamp(16px,2vw,22px);text-transform:uppercase;background:var(--coral);color:var(--black);text-decoration:none;padding:22px 40px;border-radius:100px;display:inline-flex;align-items:center;gap:14px;border:3px solid var(--black);box-shadow:6px 6px 0 var(--black);transition:transform .18s,box-shadow .18s,background .3s}
+.big-btn:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--black);background:var(--yellow)}
+.big-btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--black)}
+.floaties span{position:absolute;font-size:clamp(28px,4vw,54px);z-index:1;transition:transform .6s cubic-bezier(.22,1,.36,1);will-change:transform;user-select:none}
+.eyebrow{position:absolute;top:100px;left:4vw;font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;display:flex;gap:10px;align-items:center;z-index:2}
+.eyebrow::before{content:'';width:10px;height:10px;background:var(--yellow);border-radius:50%}
+
+/* ---------- Marquee separators ---------- */
+.mq{background:var(--black);color:var(--cream);overflow:hidden;padding:16px 0;white-space:nowrap;border-top:3px solid var(--black);border-bottom:3px solid var(--black)}
+.mq.alt{background:var(--yellow);color:var(--black)}
+.mq-track{display:inline-flex;gap:40px;font-family:var(--display);font-size:clamp(16px,2.4vw,26px);text-transform:uppercase;animation:mqx 22s linear infinite}
+.mq.alt .mq-track{animation-direction:reverse}
+.mq-track span{display:inline-flex;align-items:center;gap:40px}
+.mq-track span::after{content:'✦'}
+@keyframes mqx{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section{padding:clamp(80px,12vh,150px) 4vw}
+.h2-wrap{overflow:hidden;margin-bottom:14px}
+h2{font-family:var(--display);font-size:clamp(38px,7vw,96px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;transform:translateY(110%);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.in h2{transform:none}
+.sub{font-size:17px;font-weight:500;max-width:520px;line-height:1.6;opacity:0;transform:translateY(20px);transition:all .7s .2s}
+.in .sub{opacity:1;transform:none}
+
+/* ---------- Serviços: lista interativa ---------- */
+.svc-rows{margin-top:56px;border-top:3px solid var(--black)}
+.svc-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:30px 8px;border-bottom:3px solid var(--black);text-decoration:none;color:var(--black);position:relative;overflow:hidden;cursor:pointer}
+.svc-row::before{content:'';position:absolute;inset:0;background:var(--bgc,var(--mint));transform:scaleY(0);transform-origin:bottom;transition:transform .4s cubic-bezier(.65,0,.35,1);z-index:0}
+.svc-row:hover::before{transform:scaleY(1)}
+.svc-row>*{position:relative;z-index:1}
+.svc-row .idx{font-weight:700;font-size:14px;opacity:.6;width:38px}
+.svc-row .name{font-family:var(--display);font-size:clamp(22px,4.4vw,54px);text-transform:uppercase;letter-spacing:-.01em;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.svc-row:hover .name{transform:translateX(16px) skewX(-3deg)}
+.svc-row .emo{font-size:clamp(24px,3vw,40px);transform:scale(0) rotate(-30deg);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.svc-row:hover .emo{transform:scale(1) rotate(0)}
+.svc-desc{grid-column:2/4;font-size:15px;font-weight:500;max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1),margin .45s;line-height:1.6;max-width:640px}
+.svc-row:hover .svc-desc,.svc-row.open .svc-desc{max-height:120px;margin-top:6px}
+
+/* ---------- Porquê / cards drag ---------- */
+.why{background:var(--black);color:var(--cream)}
+.why h2{color:var(--cream)}
+.drag-hint{font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow);margin-top:8px}
+.drag-zone{margin-top:48px;display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding-bottom:12px;user-select:none}
+.drag-zone::-webkit-scrollbar{display:none}
+.drag-zone.dragging{cursor:grabbing}
+.d-card{flex:0 0 auto;width:min(340px,78vw);border-radius:24px;padding:34px 30px;min-height:400px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(var(--rot,0deg));transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.d-card:hover{transform:rotate(0) translateY(-10px) scale(1.02)}
+.d-card .top{font-family:var(--display);font-size:56px;line-height:1}
+.d-card h3{font-family:var(--display);font-size:26px;text-transform:uppercase;margin-bottom:12px;letter-spacing:-.01em}
+.d-card p{font-weight:500;line-height:1.6;font-size:15px}
+.d-card.c1{background:var(--coral);color:var(--black);--rot:-2deg}
+.d-card.c2{background:var(--mint);color:var(--black);--rot:1.5deg}
+.d-card.c3{background:var(--yellow);color:var(--black);--rot:-1deg}
+.d-card.c4{background:var(--cream);color:var(--black);--rot:2deg}
+.d-card.c5{background:var(--blue);color:var(--cream);--rot:-1.5deg}
+
+/* ---------- Contador sorrisos ---------- */
+.count-strip{background:var(--mint);border-top:3px solid var(--black);border-bottom:3px solid var(--black);padding:clamp(50px,9vh,90px) 4vw;text-align:center;position:relative;overflow:hidden}
+.count-strip .n{font-family:var(--display);font-size:clamp(64px,14vw,200px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.count-strip .l{font-weight:700;font-size:clamp(13px,1.6vw,18px);letter-spacing:.28em;text-transform:uppercase;margin-top:10px}
+
+/* ---------- Sorrisómetro ---------- */
+.meter{background:var(--coral)}
+.meter-box{max-width:760px;margin:48px auto 0;background:var(--cream);border:3px solid var(--black);border-radius:28px;box-shadow:10px 10px 0 var(--black);padding:clamp(28px,5vw,56px);text-align:center}
+.meter-face{font-size:clamp(70px,10vw,120px);line-height:1;display:block;transition:transform .2s}
+.meter-label{font-family:var(--display);font-size:clamp(18px,2.6vw,28px);text-transform:uppercase;margin:18px 0 30px;min-height:1.2em}
+.meter input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:14px;border-radius:100px;background:var(--mint);border:3px solid var(--black);outline:none}
+.meter input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);border:3px solid var(--black);cursor:grab;box-shadow:3px 3px 0 var(--black)}
+.meter input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--yellow);border:3px solid var(--black);cursor:grab;box-shadow:3px 3px 0 var(--black)}
+.meter-cta{margin-top:34px;display:none}
+.meter-cta.show{display:inline-flex;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.meter .sub{margin:0 auto}
+
+/* ---------- FAQ ---------- */
+.faq-grid{margin-top:56px;display:grid;gap:16px;max-width:860px}
+.fq{border:3px solid var(--black);border-radius:20px;background:var(--cream);overflow:hidden;transition:background .3s}
+.fq.open{background:var(--mint)}
+.fq button{all:unset;display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;padding:24px 26px;cursor:pointer;font-family:var(--display);font-size:clamp(15px,2vw,21px);text-transform:uppercase;box-sizing:border-box}
+.fq .chev{flex:0 0 auto;width:38px;height:38px;border:3px solid var(--black);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .3s}
+.fq.open .chev{transform:rotate(45deg);background:var(--yellow)}
+.fq .ans{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.22,1,.36,1)}
+.fq .ans p{padding:0 26px 26px;font-weight:500;line-height:1.65;font-size:15px;max-width:600px}
+
+/* ---------- Contacto ---------- */
+.contact{background:var(--blue);color:var(--cream);text-align:center;position:relative;overflow:hidden}
+.contact h2{color:var(--cream)}
+.contact .giant{font-family:var(--display);font-size:clamp(34px,8vw,110px);text-transform:uppercase;line-height:1;display:block;color:var(--cream);text-decoration:none;margin:40px 0 12px;transition:color .3s,transform .3s;letter-spacing:-.02em}
+.contact .giant:hover{color:var(--yellow);transform:scale(1.02)}
+.contact .row2{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:40px}
+.chipd{background:rgba(255,246,233,.12);border:2px solid rgba(255,246,233,.4);color:var(--cream);border-radius:100px;padding:14px 26px;font-weight:700;font-size:14px;text-decoration:none;transition:background .3s,color .3s}
+.chipd:hover{background:var(--cream);color:var(--blue)}
+footer{background:var(--black);color:var(--cream);padding:34px 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:500;letter-spacing:.08em}
+footer b{color:var(--yellow)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,150%);background:var(--black);color:var(--cream);padding:16px 28px;border-radius:100px;font-weight:700;font-size:14px;z-index:500;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="loader"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="loader-word">SORRIA ツ</div>
+
+<nav>
+  <a class="brand" href="#top">CAB</a>
+  <a href="#servicos">Serviços</a>
+  <a href="#porque">Porquê</a>
+  <a href="#faq">Dúvidas</a>
+  <a class="cta" href="#contacto">Marcar → </a>
+</nav>
+
+<header class="hero" id="top">
+  <p class="eyebrow">Clínica da Avenida · Barcelos</p>
+  <div class="floaties" aria-hidden="true">
+    <span data-depth="30" style="top:16%;left:8%">🦷</span>
+    <span data-depth="-20" style="top:22%;right:12%">✨</span>
+    <span data-depth="45" style="bottom:30%;left:16%">😁</span>
+    <span data-depth="-35" style="bottom:22%;right:20%">🪥</span>
+    <span data-depth="18" style="top:52%;right:6%">💙</span>
+  </div>
+  <h1>
+    <span class="row"><span class="word">O dentista</span></span>
+    <span class="row"><span class="word">que faz</span>
+      <svg class="smile-badge" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+        <circle cx="60" cy="60" r="58" fill="#FFD447" stroke="#101014" stroke-width="3"/>
+        <text font-family="Archivo Black" font-size="12.5" letter-spacing="2.5"><textPath href="#circ">SORRIR · CONFIANÇA · SORRIR · CONFIANÇA ·</textPath></text>
+        <path d="M40 62 C50 76 70 76 80 62" stroke="#101014" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="45" cy="48" r="4.5" fill="#101014"/><circle cx="75" cy="48" r="4.5" fill="#101014"/>
+      </svg>
+    </span>
+    <span class="row"><span class="word">sorrir.</span></span>
+  </h1>
+  <div class="hero-foot">
+    <p class="hero-note">Implantes, alinhadores invisíveis e estética dentária na Avenida Alcaides de Faria, Barcelos. Garantimos que volta a sorrir com confiança.</p>
+    <a class="big-btn" href="#contacto">Marcar consulta 🦷</a>
+  </div>
+</header>
+
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mq1"><span>Implantes</span><span>Alinhadores invisíveis</span><span>Branqueamento</span><span>Estética dentária</span><span>Odontopediatria</span><span>Reabilitação oral</span></div></div>
+
+<section id="servicos" class="watch">
+  <div class="h2-wrap"><h2>O que fazemos</h2></div>
+  <p class="sub">Passe o rato (ou toque) em cada serviço. Tudo o que o seu sorriso precisa, debaixo do mesmo teto.</p>
+  <div class="svc-rows">
+    <div class="svc-row" style="--bgc:#B8F5DD"><span class="idx">01</span><span class="name">Implantes</span><span class="emo">🦷</span>
+      <p class="svc-desc">Dentes fixos e naturais com cirurgia guiada por computador. Com facilidades de pagamento para não adiar mais o seu sorriso.</p></div>
+    <div class="svc-row" style="--bgc:#FFD447"><span class="idx">02</span><span class="name">Alinhadores</span><span class="emo">✨</span>
+      <p class="svc-desc">Ortodontia invisível: alinhe os dentes sem que ninguém repare. Simulação digital do resultado antes de começar.</p></div>
+    <div class="svc-row" style="--bgc:#FF6B4A"><span class="idx">03</span><span class="name">Branqueamento</span><span class="emo">⚡</span>
+      <p class="svc-desc">Sorriso mais branco em sessões rápidas e seguras, com protocolos que protegem o esmalte.</p></div>
+    <div class="svc-row" style="--bgc:#B8F5DD"><span class="idx">04</span><span class="name">Estética</span><span class="emo">💎</span>
+      <p class="svc-desc">Facetas e design de sorriso ao detalhe — forma, cor e proporção em harmonia com o seu rosto.</p></div>
+    <div class="svc-row" style="--bgc:#FFD447"><span class="idx">05</span><span class="name">Miúdos</span><span class="emo">🧸</span>
+      <p class="svc-desc">Odontopediatria sem medos: consultas divertidas para que os mais novos adorem vir ao dentista.</p></div>
+    <div class="svc-row" style="--bgc:#FF6B4A"><span class="idx">06</span><span class="name">Reabilitação</span><span class="emo">🔧</span>
+      <p class="svc-desc">Casos complexos resolvidos com um plano integrado que devolve função e estética à sua boca.</p></div>
+  </div>
+</section>
+
+<div class="mq alt" aria-hidden="true"><div class="mq-track"><span>Garantimos que volta a sorrir com confiança</span><span>253 822 010</span><span>Garantimos que volta a sorrir com confiança</span><span>253 822 010</span></div></div>
+
+<section class="why watch" id="porque">
+  <div class="h2-wrap"><h2>Porquê a CAB?</h2></div>
+  <p class="drag-hint">← Arraste para descobrir →</p>
+  <div class="drag-zone" id="dragZone">
+    <div class="d-card c1"><span class="top">01</span><div><h3>Tecnologia a sério</h3><p>Ortopantomografia digital e planeamento 3D na própria clínica. Diagnóstico completo na primeira visita, sem andar de um lado para o outro.</p></div></div>
+    <div class="d-card c2"><span class="top">02</span><div><h3>Zero sustos</h3><p>Preço fechado antes de começar e plano explicado tim-tim por tim-tim. Sem surpresas na fatura, nem na cadeira.</p></div></div>
+    <div class="d-card c3"><span class="top">03</span><div><h3>Pagamento faseado</h3><p>O seu sorriso não tem de esperar pelo orçamento perfeito. Planos de pagamento flexíveis para qualquer tratamento.</p></div></div>
+    <div class="d-card c4"><span class="top">04</span><div><h3>Equipa de casa</h3><p>Somos de Barcelos e conhecemos os nossos pacientes pelo nome. Aqui não é mais um número — é da família.</p></div></div>
+    <div class="d-card c5"><span class="top">05</span><div><h3>Resultados que ficam</h3><p>Acompanhamento contínuo depois do tratamento. O nosso trabalho só termina quando o seu sorriso durar uma vida.</p></div></div>
+  </div>
+</section>
+
+<div class="count-strip">
+  <div class="n" id="smileCount" data-count="9000">0</div>
+  <div class="l">sorrisos devolvidos (e a contar)</div>
+</div>
+
+<section class="meter watch">
+  <div class="h2-wrap"><h2>Sorrisómetro</h2></div>
+  <p class="sub" style="color:var(--black)">Seja honesto: como está o seu sorriso hoje? Deslize e descubra o que podemos fazer.</p>
+  <div class="meter-box">
+    <span class="meter-face" id="mFace">😶</span>
+    <p class="meter-label" id="mLabel">Deslize para avaliar</p>
+    <input type="range" id="mRange" min="0" max="100" value="50" aria-label="Sorrisómetro">
+    <a class="big-btn meter-cta" id="mCta" href="#contacto">Está na hora! Marcar 🚀</a>
+  </div>
+</section>
+
+<section id="faq" class="watch">
+  <div class="h2-wrap"><h2>Dúvidas rápidas</h2></div>
+  <div class="faq-grid">
+    <div class="fq"><button>Dói pôr um implante? <span class="chev">+</span></button><div class="ans"><p>Não! Com anestesia local e cirurgia guiada, a maioria dos pacientes compara a algo mais simples do que arrancar um dente. No dia seguinte, vida normal.</p></div></div>
+    <div class="fq"><button>Os alinhadores notam-se? <span class="chev">+</span></button><div class="ans"><p>Praticamente invisíveis. São transparentes, removíveis para comer, e ninguém vai reparar que está a fazer tratamento — até verem o resultado.</p></div></div>
+    <div class="fq"><button>Posso pagar em prestações? <span class="chev">+</span></button><div class="ans"><p>Sim! Temos planos de pagamento faseados para todos os tratamentos. Fale connosco e encontramos a fórmula que cabe no seu orçamento.</p></div></div>
+    <div class="fq"><button>Aceitam o meu seguro? <span class="chev">+</span></button><div class="ans"><p>Trabalhamos com os principais acordos e seguros de saúde. Ligue-nos com os dados do seu cartão e confirmamos tudo antes da consulta.</p></div></div>
+    <div class="fq"><button>E se tenho medo do dentista? <span class="chev">+</span></button><div class="ans"><p>É mais comum do que pensa — e é connosco. Vamos ao seu ritmo, explicamos tudo antes de fazer, e prometemos: nada de sermões.</p></div></div>
+  </div>
+</section>
+
+<section class="contact watch" id="contacto">
+  <div class="h2-wrap"><h2 style="max-width:none">Pronto para sorrir?</h2></div>
+  <p class="sub" style="margin:0 auto;color:rgba(255,246,233,.85)">Ligue, escreva ou apareça. A primeira avaliação é o primeiro passo.</p>
+  <a class="giant" href="tel:+351253822010" id="phoneLink">253 822 010</a>
+  <div class="row2">
+    <a class="chipd" href="mailto:info@clinicacab.pt">✉ info@clinicacab.pt</a>
+    <a class="chipd" href="https://maps.google.com/?q=Avenida+Alcaides+de+Faria+297+Barcelos" target="_blank" rel="noopener">📍 Av. Alcaides de Faria 297, Barcelos</a>
+    <span class="chipd" style="cursor:default">🕘 Seg–Sex · 9h–19h30</span>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 <b>CAB — Clínica da Avenida Barcelos</b></span>
+  <span>Feito com 🦷 em Barcelos</span>
+</footer>
+
+<div class="toast" id="toast">A ligar… garanta que sorri ao atender 😁</div>
+
+<script>
+(function(){
+'use strict';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* Loader */
+setTimeout(()=>document.body.classList.add('go'),900);
+setTimeout(()=>{document.querySelector('.loader').remove();document.querySelector('.loader-word').remove();},2100);
+
+/* Duplicate marquee tracks for seamless loop */
+document.querySelectorAll('.mq-track').forEach(t=>{t.innerHTML+=t.innerHTML;});
+
+/* Floaties mouse parallax */
+const floaties=[...document.querySelectorAll('.floaties span')];
+addEventListener('pointermove',e=>{
+  const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;
+  floaties.forEach(f=>{
+    const d=+f.dataset.depth;
+    f.style.transform=`translate(${nx*d}px,${ny*d}px)`;
+  });
+});
+
+/* Section watch reveals */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.2});
+document.querySelectorAll('.watch').forEach(s=>io.observe(s));
+
+/* Drag zone */
+const dz=document.getElementById('dragZone');
+let isDown=false,startX=0,scrollStart=0,moved=false;
+dz.addEventListener('pointerdown',e=>{isDown=true;moved=false;startX=e.clientX;scrollStart=dz.scrollLeft;dz.classList.add('dragging');dz.setPointerCapture(e.pointerId);});
+dz.addEventListener('pointermove',e=>{if(!isDown)return;const dx=e.clientX-startX;if(Math.abs(dx)>4)moved=true;dz.scrollLeft=scrollStart-dx;});
+['pointerup','pointercancel'].forEach(ev=>dz.addEventListener(ev,()=>{isDown=false;dz.classList.remove('dragging');}));
+
+/* Smile counter */
+const sc=document.getElementById('smileCount');
+const cio=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return;
+  const target=+sc.dataset.count,t0=performance.now();
+  (function step(now){
+    const k=clamp((now-t0)/2000,0,1),e=1-Math.pow(1-k,4);
+    sc.textContent=Math.floor(target*e).toLocaleString('pt-PT')+(k===1?'+':'');
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+  cio.unobserve(sc);
+}),{threshold:.5});
+cio.observe(sc);
+
+/* Sorrisómetro */
+const mRange=document.getElementById('mRange'),mFace=document.getElementById('mFace'),mLabel=document.getElementById('mLabel'),mCta=document.getElementById('mCta');
+const states=[
+  [0,'😫','SOS! Precisamos de falar já'],
+  [20,'😟','Há trabalho a fazer…'],
+  [40,'😐','Dá para melhorar, e muito'],
+  [60,'🙂','Bom! Mas pode ser ótimo'],
+  [80,'😁','Quase perfeito — falta o brilho'],
+  [95,'🤩','Uau! Venha só manter assim']
+];
+function meterUpdate(){
+  const v=+mRange.value;
+  let s=states[0];
+  for(const st of states)if(v>=st[0])s=st;
+  mFace.textContent=s[1];
+  mLabel.textContent=s[2];
+  mFace.style.transform=`scale(${1+Math.sin(v/100*Math.PI)*.18}) rotate(${(v-50)/10}deg)`;
+  mCta.classList.toggle('show',v<60);
+}
+mRange.addEventListener('input',meterUpdate);
+meterUpdate();
+
+/* FAQ */
+document.querySelectorAll('.fq').forEach(fq=>{
+  const btn=fq.querySelector('button'),ans=fq.querySelector('.ans');
+  btn.addEventListener('click',()=>{
+    const open=fq.classList.toggle('open');
+    ans.style.maxHeight=open?ans.scrollHeight+'px':'0';
+  });
+});
+
+/* Phone toast */
+document.getElementById('phoneLink').addEventListener('click',()=>{
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+});
+
+/* Confetti on CTA click (tiny, dependency-free) */
+document.querySelectorAll('.big-btn, nav .cta').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    const colors=['#FF6B4A','#FFD447','#B8F5DD','#1B3BEC'];
+    for(let i=0;i<18;i++){
+      const c=document.createElement('i');
+      const size=6+Math.random()*8;
+      c.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size}px;background:${colors[i%4]};z-index:2000;pointer-events:none;border-radius:${Math.random()>.5?'50%':'2px'}`;
+      document.body.appendChild(c);
+      const ang=Math.random()*Math.PI*2,vel=4+Math.random()*7;
+      let vx=Math.cos(ang)*vel,vy=Math.sin(ang)*vel-4,x=0,y=0,rot=0,life=0;
+      (function fall(){
+        life++;vy+=.35;x+=vx;y+=vy;rot+=vx*4;
+        c.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg)`;
+        c.style.opacity=1-life/60;
+        if(life<60)requestAnimationFrame(fall);else c.remove();
+      })();
+    }
+  });
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAB — Clínica da Avenida Barcelos</title>
+<meta name="description" content="CAB — Clínica da Avenida Barcelos. Tecnologia dentária de precisão. Implantologia digital, alinhadores invisíveis e reabilitação oral em Barcelos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060B0A;
+  --bg-2:#0B1512;
+  --mint:#5FF2C0;
+  --mint-dim:rgba(95,242,192,.14);
+  --text:#E9F2EE;
+  --muted:#7E948C;
+  --line:rgba(233,242,238,.09);
+  --sans:'Space Grotesk',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mint);color:var(--bg)}
+a{color:inherit}
+
+/* grain */
+body::after{content:'';position:fixed;inset:-50%;pointer-events:none;z-index:3000;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(2) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-2%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-3%,-3%)}100%{transform:translate(2%,2%)}}
+
+/* ---------- Intro ---------- */
+.intro{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
+.intro.done{opacity:0;visibility:hidden}
+.intro-inner{text-align:center}
+.intro-logo{font-size:13px;letter-spacing:.5em;color:var(--mint);font-family:var(--mono);margin-bottom:20px;text-transform:uppercase}
+.intro-bar{width:220px;height:1px;background:var(--line);margin:0 auto;position:relative;overflow:hidden}
+.intro-bar i{position:absolute;inset:0;background:var(--mint);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.intro-status{margin-top:16px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* ---------- Canvas hero ---------- */
+#field{position:fixed;inset:0;z-index:0}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(6,11,10,.75) 82%)}
+
+/* ---------- Nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,4vw,56px);mix-blend-mode:normal}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:500;letter-spacing:.04em}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-right{display:flex;gap:28px;align-items:center;font-size:13px}
+.nav-right a{text-decoration:none;color:var(--muted);transition:color .3s;letter-spacing:.05em}
+.nav-right a:hover{color:var(--mint)}
+.pill{border:1px solid var(--mint);color:var(--mint)!important;padding:10px 22px;border-radius:100px;position:relative;overflow:hidden;transition:color .35s!important}
+.pill::before{content:'';position:absolute;inset:0;background:var(--mint);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.65,0,.35,1);z-index:-1;border-radius:inherit}
+.pill:hover{color:var(--bg)!important}
+.pill:hover::before{transform:scaleX(1);transform-origin:left}
+@media(max-width:760px){.nav-right a:not(.pill){display:none}}
+
+/* ---------- Layout ---------- */
+main{position:relative;z-index:2}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,4vw,56px) 9vh}
+.hero-meta{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--mint);margin-bottom:22px}
+h1{font-size:clamp(42px,9vw,128px);font-weight:300;line-height:.98;letter-spacing:-.03em;text-transform:uppercase}
+h1 b{font-weight:600;display:block;color:transparent;-webkit-text-stroke:1px var(--text)}
+h1 .fill{color:var(--mint);-webkit-text-stroke:0}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:40px;flex-wrap:wrap}
+.hero-desc{max-width:400px;color:var(--muted);font-size:16px;line-height:1.7}
+.hero-scroll{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px}
+.hero-scroll::after{content:'';display:block;width:60px;height:1px;background:var(--mint);animation:stretch 1.8s ease-in-out infinite}
+@keyframes stretch{0%,100%{transform:scaleX(.3);transform-origin:left}50%{transform:scaleX(1)}}
+.char{display:inline-block;transform:translateY(60px) rotate(6deg);opacity:0;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s}
+.ready .char{transform:none;opacity:1}
+
+section{padding:clamp(90px,14vh,160px) clamp(20px,4vw,56px);position:relative}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mint);display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.tag::before{content:'';width:28px;height:1px;background:var(--mint)}
+h2{font-size:clamp(30px,4.6vw,60px);font-weight:400;letter-spacing:-.02em;line-height:1.1;max-width:16em}
+h2 .mint{color:var(--mint)}
+.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Ticker ---------- */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;overflow:hidden;background:rgba(6,11,10,.6);backdrop-filter:blur(8px)}
+.ticker-track{display:inline-flex;gap:48px;white-space:nowrap;animation:tk 30s linear infinite;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.ticker-track em{color:var(--mint);font-style:normal}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* ---------- Timeline (sticky storytelling) ---------- */
+.journey{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,90px)}
+.journey-left{position:sticky;top:18vh;align-self:start;height:fit-content}
+.journey-count{font-family:var(--mono);font-size:clamp(70px,10vw,150px);color:transparent;-webkit-text-stroke:1px rgba(95,242,192,.5);line-height:1;margin-top:32px;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:8vh}
+.step{border:1px solid var(--line);border-radius:18px;padding:38px 34px;background:linear-gradient(160deg,rgba(233,242,238,.03),transparent 60%);backdrop-filter:blur(6px);transition:border-color .5s,background .5s;position:relative;overflow:hidden}
+.step::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--mint),transparent);opacity:0;transition:opacity .5s}
+.step.active{border-color:rgba(95,242,192,.4)}
+.step.active::after{opacity:1}
+.step h3{font-size:22px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.step h3 span{font-family:var(--mono);font-size:11px;color:var(--mint)}
+.step p{color:var(--muted);line-height:1.7;font-size:15px}
+@media(max-width:860px){.journey{grid-template-columns:1fr}.journey-left{position:static}}
+
+/* ---------- Serviços (tilt cards) ---------- */
+.grid-svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:56px}
+.tcard{border:1px solid var(--line);border-radius:18px;padding:34px 30px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(233,242,238,.02);position:relative;transform-style:preserve-3d;transition:border-color .4s;overflow:hidden;cursor:pointer}
+.tcard .glow{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--mint-dim),transparent 70%);pointer-events:none;opacity:0;transition:opacity .4s;transform:translate(-50%,-50%)}
+.tcard:hover{border-color:rgba(95,242,192,.35)}
+.tcard:hover .glow{opacity:1}
+.tcard .num{font-family:var(--mono);font-size:11px;color:var(--mint);letter-spacing:.2em}
+.tcard h3{font-size:24px;font-weight:500;margin:18px 0 10px}
+.tcard p{color:var(--muted);font-size:14px;line-height:1.65}
+.tcard .arrow{align-self:flex-end;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .35s,transform .35s;margin-top:22px}
+.tcard:hover .arrow{background:var(--mint);color:var(--bg);transform:rotate(-45deg)}
+
+/* ---------- Stats band ---------- */
+.band{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band .cell{padding:48px 30px;border-right:1px solid var(--line);text-align:center}
+.band .cell:last-child{border-right:none}
+.band b{display:block;font-size:clamp(38px,4.6vw,62px);font-weight:300;color:var(--mint);font-variant-numeric:tabular-nums;line-height:1;margin-bottom:12px}
+.band span{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- Scan / simulador ---------- */
+.scan-wrap{max-width:880px;margin:60px auto 0;border:1px solid var(--line);border-radius:22px;padding:clamp(26px,4vw,54px);background:rgba(233,242,238,.02);backdrop-filter:blur(8px)}
+.scan-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.scan-title h3{font-size:22px;font-weight:500}
+.scan-title span{font-family:var(--mono);font-size:11px;color:var(--mint);letter-spacing:.2em}
+.slider-row{margin-bottom:30px}
+.slider-row label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:12px;letter-spacing:.05em}
+.slider-row output{color:var(--mint);font-family:var(--mono)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:2px;background:var(--line);outline:none;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--mint);box-shadow:0 0 16px rgba(95,242,192,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--mint);box-shadow:0 0 16px rgba(95,242,192,.5);cursor:grab}
+.smile-vis{display:flex;justify-content:center;padding:22px 0 8px}
+.smile-vis svg{width:min(360px,80%)}
+#simTeeth path{transition:stroke .4s,filter .4s}
+.scan-note{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-top:10px;letter-spacing:.08em}
+
+/* ---------- Contacto ---------- */
+.contact{border-top:1px solid var(--line)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,100px)}
+.c-list{display:grid;gap:22px;margin-top:44px}
+.c-list a,.c-list div{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:17px;transition:padding .35s,color .35s}
+.c-list a:hover{color:var(--mint);padding-left:12px}
+.c-list small{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+form .f{margin-bottom:22px}
+form label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+form input,form textarea{width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:15px 16px;font-family:var(--sans);font-size:15px;outline:none;transition:border-color .3s,box-shadow .3s}
+form input:focus,form textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(95,242,192,.12)}
+.submit{width:100%;background:var(--mint);color:var(--bg);border:none;border-radius:10px;padding:18px;font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.submit:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(95,242,192,.3)}
+.form-ok{display:none;color:var(--mint);font-size:18px;padding:20px 0}
+@media(max-width:860px){.contact-grid{grid-template-columns:1fr}}
+
+footer{padding:40px clamp(20px,4vw,56px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro">
+  <div class="intro-inner">
+    <div class="intro-logo">CAB · Barcelos</div>
+    <div class="intro-bar"><i id="introBar"></i></div>
+    <div class="intro-status" id="introStatus">a iniciar sistema…</div>
+  </div>
+</div>
+
+<canvas id="field"></canvas>
+<div class="vignette"></div>
+
+<nav>
+  <a class="logo" href="#top"><span class="dot"></span>CAB — Clínica da Avenida</a>
+  <div class="nav-right">
+    <a href="#percurso">Percurso</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#simulador">Simulador</a>
+    <a class="pill" href="#contacto">Marcar consulta</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero" id="top">
+  <p class="hero-meta">Av. Alcaides de Faria 297 — Barcelos · 41.53°N, 8.61°W</p>
+  <h1 id="heroH1"><span data-split>Precisão</span><b data-split>digital,</b><span class="fill" data-split>sorriso humano.</span></h1>
+  <div class="hero-row">
+    <p class="hero-desc">Implantologia guiada por computador, alinhadores invisíveis e reabilitação oral. A CAB garante que volta a sorrir com confiança.</p>
+    <span class="hero-scroll">Deslize para explorar</span>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Planeamento 3D <em>//</em> Implantologia guiada <em>//</em> Alinhadores invisíveis <em>//</em> Ortopantomografia digital <em>//</em> Branqueamento LED <em>//</em> Reabilitação total <em>//</em> Planeamento 3D <em>//</em> Implantologia guiada <em>//</em> Alinhadores invisíveis <em>//</em> Ortopantomografia digital <em>//</em> Branqueamento LED <em>//</em> Reabilitação total <em>//</em>&nbsp;</span>
+  </div>
+</div>
+
+<section id="percurso">
+  <div class="journey">
+    <div class="journey-left">
+      <p class="tag">O percurso do paciente</p>
+      <h2>Do primeiro raio-X ao <span class="mint">sorriso final</span> — tudo num só lugar.</h2>
+      <div class="journey-count" id="journeyCount">01</div>
+    </div>
+    <div class="steps" id="steps">
+      <div class="step" data-n="01">
+        <h3><span>FASE 01</span>Diagnóstico digital</h3>
+        <p>Ortopantomografia e exame clínico completo. Em minutos, temos uma visão total da sua saúde oral — sem suposições, só dados.</p>
+      </div>
+      <div class="step" data-n="02">
+        <h3><span>FASE 02</span>Plano personalizado</h3>
+        <p>Desenhamos o seu plano de tratamento com simulação do resultado final. Sabe exatamente o que vai acontecer, quanto custa e quanto tempo demora.</p>
+      </div>
+      <div class="step" data-n="03">
+        <h3><span>FASE 03</span>Tratamento guiado</h3>
+        <p>Cirurgia guiada por computador, alinhadores fabricados à medida, materiais de última geração. Máxima precisão, mínimo desconforto.</p>
+      </div>
+      <div class="step" data-n="04">
+        <h3><span>FASE 04</span>Sorriso para a vida</h3>
+        <p>Acompanhamento contínuo e plano de manutenção. O nosso compromisso não termina quando sai da cadeira — termina quando nunca mais deixa de sorrir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="cell"><b data-count="15" data-suffix="+">0</b><span>anos de prática</span></div>
+  <div class="cell"><b data-count="9000" data-suffix="+">0</b><span>pacientes tratados</span></div>
+  <div class="cell"><b data-count="98" data-suffix="%">0</b><span>satisfação</span></div>
+  <div class="cell"><b data-count="100" data-suffix="%">0</b><span>planeamento digital</span></div>
+</div>
+
+<section id="servicos">
+  <p class="tag reveal">Serviços</p>
+  <h2 class="reveal">Tecnologia ao serviço <span class="mint">do seu sorriso</span></h2>
+  <div class="grid-svc">
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 01</span><h3>Implantologia</h3><p>Implantes com cirurgia guiada 3D. Dentes fixos, naturais, para toda a vida — com opções de pagamento faseado.</p></div><span class="arrow">→</span></article>
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 02</span><h3>Alinhadores Invisíveis</h3><p>Ortodontia impercetível com simulação digital do resultado antes de começar. Sem brackets, sem restrições.</p></div><span class="arrow">→</span></article>
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 03</span><h3>Estética Dentária</h3><p>Facetas, branqueamento LED e design de sorriso. Resultados naturais, planeados ao milímetro.</p></div><span class="arrow">→</span></article>
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 04</span><h3>Reabilitação Oral</h3><p>Reconstrução completa de casos complexos, devolvendo função mastigatória e estética num plano integrado.</p></div><span class="arrow">→</span></article>
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 05</span><h3>Ortopantomografia</h3><p>Imagiologia digital de alta definição na própria clínica. Diagnóstico imediato, sem deslocações.</p></div><span class="arrow">→</span></article>
+    <article class="tcard reveal"><span class="glow"></span><div><span class="num">/ 06</span><h3>Odontopediatria</h3><p>Cuidados pensados para os mais novos, para que a primeira memória do dentista seja uma boa memória.</p></div><span class="arrow">→</span></article>
+  </div>
+</section>
+
+<section id="simulador">
+  <p class="tag reveal">Experimente</p>
+  <h2 class="reveal">Simulador de <span class="mint">transformação</span></h2>
+  <div class="scan-wrap reveal">
+    <div class="scan-title"><h3>O seu novo sorriso</h3><span id="scanRead">ALINHAMENTO 0% · TOM A3</span></div>
+    <div class="smile-vis">
+      <svg viewBox="0 0 300 130" fill="none" id="simTeeth">
+        <path id="simArc" d="M40 35 C90 105 210 105 260 35" stroke="#3d4f49" stroke-width="6" stroke-linecap="round"/>
+        <g id="simSet" stroke="#8fa39b" stroke-width="13" stroke-linecap="round">
+          <path d="M75 55 l-4 22"/>
+          <path d="M110 72 l-2 24"/>
+          <path d="M150 78 l0 25"/>
+          <path d="M190 72 l2 24"/>
+          <path d="M225 55 l4 22"/>
+        </g>
+      </svg>
+    </div>
+    <div class="slider-row">
+      <label>Alinhamento <output id="alignOut">0%</output></label>
+      <input type="range" id="alignRange" min="0" max="100" value="0">
+    </div>
+    <div class="slider-row">
+      <label>Branqueamento <output id="whiteOut">Tom A3</output></label>
+      <input type="range" id="whiteRange" min="0" max="100" value="0">
+    </div>
+    <p class="scan-note">// simulação ilustrativa — o seu plano real é criado em consulta com imagens próprias</p>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="contact-grid">
+    <div>
+      <p class="tag reveal">Contacto</p>
+      <h2 class="reveal">Comece hoje o seu <span class="mint">novo sorriso</span></h2>
+      <div class="c-list reveal">
+        <a href="tel:+351253822010"><span>+351 253 822 010</span><small>Telefone</small></a>
+        <a href="mailto:info@clinicacab.pt"><span>info@clinicacab.pt</span><small>Email</small></a>
+        <div><span>Av. Alcaides de Faria 297, Barcelos</span><small>Morada</small></div>
+        <div><span>Seg–Sex · 9h00–19h30</span><small>Horário</small></div>
+      </div>
+    </div>
+    <form id="bookForm" class="reveal" novalidate>
+      <div class="f"><label for="n1">Nome</label><input id="n1" type="text" required placeholder="O seu nome"></div>
+      <div class="f"><label for="n2">Telefone</label><input id="n2" type="tel" required placeholder="9XX XXX XXX"></div>
+      <div class="f"><label for="n3">Motivo</label><textarea id="n3" rows="3" placeholder="Implantes, alinhadores, avaliação…"></textarea></div>
+      <button class="submit" type="submit">Pedir marcação →</button>
+      <p class="form-ok" id="formOk">✓ Recebido. Ligamos-lhe muito em breve.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 CAB — CLÍNICA DA AVENIDA BARCELOS</span>
+  <span>GARANTIMOS QUE VOLTA A SORRIR COM CONFIANÇA</span>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- Intro ---------- */
+const intro=document.getElementById('intro'),bar=document.getElementById('introBar'),st=document.getElementById('introStatus');
+const msgs=['a iniciar sistema…','a calibrar sensores…','a carregar sorrisos…','pronto.'];
+let ip=0;
+const it=setInterval(()=>{
+  ip=clamp(ip+Math.random()*.2,0,1);
+  bar.style.transform=`scaleX(${ip})`;
+  st.textContent=msgs[Math.min(msgs.length-1,Math.floor(ip*msgs.length))];
+  if(ip>=1){clearInterval(it);setTimeout(()=>{intro.classList.add('done');document.body.classList.add('ready');},350);}
+},110);
+
+/* ---------- Split chars ---------- */
+document.querySelectorAll('[data-split]').forEach(el=>{
+  const txt=el.textContent;el.textContent='';
+  [...txt].forEach((ch,i)=>{
+    const s=document.createElement('span');
+    s.className='char';s.style.transitionDelay=(0.25+i*.028)+'s';
+    s.innerHTML=ch===' '?'&nbsp;':ch;
+    el.appendChild(s);
+  });
+});
+
+/* ---------- Particle tooth field ---------- */
+const cv=document.getElementById('field'),ctx=cv.getContext('2d');
+let W,H,DPR=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);buildTargets();}
+/* tooth outline points (normalized 0..1 in a 100x120 box) */
+const toothPath=[];
+(function(){
+  // molar-ish silhouette sampled parametrically
+  const pts=[];
+  for(let t=0;t<=1;t+=0.02){
+    // crown top curve
+    pts.push([15+70*t,18+6*Math.sin(t*Math.PI*2)]);
+  }
+  for(let t=0;t<=1;t+=0.03){ // right side down
+    pts.push([85+6*Math.sin(t*3),18+40*t]);
+  }
+  for(let t=0;t<=1;t+=0.02){ // right root
+    pts.push([88-16*t,58+50*t*t]);
+  }
+  for(let t=0;t<=1;t+=0.05){ // between roots (up)
+    pts.push([72-11*t,105-38*t]);
+  }
+  for(let t=0;t<=1;t+=0.05){ // center dip
+    pts.push([61-22*t,67+6*Math.sin(t*Math.PI)]);
+  }
+  for(let t=0;t<=1;t+=0.02){ // left root down
+    pts.push([39-9*t,67+44*t*t]);
+  }
+  for(let t=0;t<=1;t+=0.05){ // left root inner up
+    pts.push([30-8*t,108-48*t]);
+  }
+  for(let t=0;t<=1;t+=0.03){ // left side up
+    pts.push([15+3*Math.sin(t*3),58-40*t]);
+  }
+  pts.forEach(p=>toothPath.push(p));
+})();
+const N=520,parts=[];
+let mouse={x:-9e3,y:-9e3};
+function buildTargets(){
+  const scale=Math.min(W,H)*0.0052,ox=W*0.5-50*scale,oy=H*0.44-60*scale;
+  for(let i=0;i<N;i++){
+    const bp=toothPath[i%toothPath.length];
+    const jx=(Math.sin(i*12.9898)*43758.5453%1)*6-3,jy=(Math.sin(i*78.233)*12543.123%1)*6-3;
+    const t={x:ox+(bp[0]+jx)*scale,y:oy+(bp[1]+jy)*scale};
+    if(parts[i]){parts[i].tx=t.x;parts[i].ty=t.y;}
+    else parts[i]={x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:t.x,ty:t.y,r:Math.random()*1.6+.5,ph:Math.random()*Math.PI*2};
+  }
+}
+resize();addEventListener('resize',resize);
+addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+addEventListener('pointerleave',()=>{mouse.x=-9e3;mouse.y=-9e3;});
+let scrollFade=1;
+addEventListener('scroll',()=>{scrollFade=clamp(1-scrollY/(innerHeight*.9),0,1);},{passive:true});
+function tick(t){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.5);
+  g.addColorStop(0,'rgba(95,242,192,'+(0.05*scrollFade)+')');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const p of parts){
+    const wob=Math.sin(t*.001+p.ph)*2.2;
+    let ax=(p.tx+wob-p.x)*.012,ay=(p.ty+wob-p.y)*.012;
+    const dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;
+    if(d2<16900){const d=Math.sqrt(d2)||1,f=(130-d)/130*1.6;ax+=dx/d*f;ay+=dy/d*f;}
+    p.vx=(p.vx+ax)*.9;p.vy=(p.vy+ay)*.9;
+    p.x+=p.vx;p.y+=p.vy;
+    const a=(0.25+0.5*Math.abs(Math.sin(t*.0012+p.ph)))*scrollFade;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle=`rgba(95,242,192,${a})`;ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Reveals ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.14});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- Counters ---------- */
+const cio=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return;
+  const el=en.target,target=+el.dataset.count,suf=el.dataset.suffix||'';
+  const t0=performance.now();
+  (function step(now){
+    const k=clamp((now-t0)/1700,0,1),e=1-Math.pow(1-k,3);
+    el.textContent=Math.floor(target*e).toLocaleString('pt-PT')+suf;
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+  cio.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+/* ---------- Journey steps ---------- */
+const steps=[...document.querySelectorAll('.step')],jc=document.getElementById('journeyCount');
+const sio=new IntersectionObserver(es=>es.forEach(en=>{
+  if(en.isIntersecting){
+    steps.forEach(s=>s.classList.remove('active'));
+    en.target.classList.add('active');
+    jc.textContent=en.target.dataset.n;
+  }
+}),{rootMargin:'-40% 0px -40% 0px'});
+steps.forEach(s=>sio.observe(s));
+
+/* ---------- Tilt cards ---------- */
+document.querySelectorAll('.tcard').forEach(card=>{
+  const glow=card.querySelector('.glow');
+  card.addEventListener('pointermove',e=>{
+    const r=card.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    card.style.transform=`perspective(800px) rotateY(${(px-.5)*8}deg) rotateX(${(.5-py)*8}deg) translateY(-4px)`;
+    glow.style.left=(px*100)+'%';glow.style.top=(py*100)+'%';
+  });
+  card.addEventListener('pointerleave',()=>{card.style.transform='';});
+});
+
+/* ---------- Simulator ---------- */
+const align=document.getElementById('alignRange'),white=document.getElementById('whiteRange');
+const alignOut=document.getElementById('alignOut'),whiteOut=document.getElementById('whiteOut');
+const simSet=document.getElementById('simSet'),simArc=document.getElementById('simArc'),scanRead=document.getElementById('scanRead');
+const baseTeeth=[[75,55,-4,22],[110,72,-2,24],[150,78,0,25],[190,72,2,24],[225,55,4,22]];
+const tones=['A3','A2','A1','B1','BL2','BL1'];
+function updateSim(){
+  const a=+align.value/100,w=+white.value/100;
+  [...simSet.children].forEach((path,i)=>{
+    const[bx,by,ddx,ddy]=baseTeeth[i];
+    path.setAttribute('d',`M${bx} ${by} l${ddx*(1-a)} ${ddy}`);
+  });
+  const l=Math.round(139+(255-139)*w); // #8b..to white
+  simSet.setAttribute('stroke',`rgb(${l},${Math.round(163+(255-163)*w)},${Math.round(155+(250-155)*w)})`);
+  simSet.style.filter=w>.5?`drop-shadow(0 0 ${w*14}px rgba(95,242,192,.7))`:'none';
+  simArc.setAttribute('stroke',`rgba(95,242,192,${.25+.5*a})`);
+  const tone=tones[Math.min(tones.length-1,Math.floor(w*tones.length))];
+  alignOut.textContent=Math.round(a*100)+'%';
+  whiteOut.textContent='Tom '+tone;
+  scanRead.textContent=`ALINHAMENTO ${Math.round(a*100)}% · TOM ${tone}`;
+}
+align.addEventListener('input',updateSim);white.addEventListener('input',updateSim);
+updateSim();
+
+/* ---------- Form ---------- */
+document.getElementById('bookForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(!f.querySelector('#n1').value||!f.querySelector('#n2').value){
+    f.querySelectorAll('input[required]').forEach(i=>{if(!i.value)i.style.borderColor='#e0705f';});
+    return;
+  }
+  f.querySelectorAll('.f,.submit').forEach(el=>el.style.display='none');
+  document.getElementById('formOk').style.display='block';
+});
+})();
+</script>
+</body>
+</html>
